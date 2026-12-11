@@ -9,6 +9,7 @@
   var eintraege = [];   // { nr, name, bytes, ergebnis, fehler }
   var ergebnisse = [];  // { name, bytes }
   var protokollText = "";
+  var geladenBytes = 0;
 
   $("version").textContent = window.EDIPSEUDO_VERSION || "";
   $("freigabe").textContent = R.freigegebeneTypen.join(", ");
@@ -34,12 +35,15 @@
 
   function nimmDatei(datei) {
     if (eintraege.length >= R.grenzen.maxDateien) { $("ladeInfo").textContent = "Höchstzahl an Dateien erreicht"; return Promise.resolve(); }
-    if (datei.size > R.grenzen.maxDateiBytes) {
-      eintraege.push({ nr: eintraege.length + 1, name: datei.name, bytes: null, fehler: "Datei zu groß" });
+    if (datei.size > R.grenzen.maxDateiBytes || geladenBytes + datei.size > R.grenzen.maxGesamtBytes) {
+      eintraege.push({ nr: eintraege.length + 1, name: datei.name, bytes: null, fehler: "Datei zu groß bzw. Gesamtgrenze erreicht" });
       return Promise.resolve();
     }
+    geladenBytes += datei.size;
     return datei.arrayBuffer().then(function (buf) {
       eintraege.push({ nr: eintraege.length + 1, name: datei.webkitRelativePath || datei.name, bytes: new Uint8Array(buf) });
+    }, function () {
+      eintraege.push({ nr: eintraege.length + 1, name: datei.name, bytes: null, fehler: "Datei nicht lesbar" });
     });
   }
 
@@ -77,7 +81,7 @@
       es.reduce(function (p, e) { return p.then(function () { return leseEintrag(e); }); }, Promise.resolve()).then(zeigeListe);
     } else nimmListe(ev.dataTransfer.files);
   });
-  $("leeren").addEventListener("click", function () { eintraege = []; ergebnisse = []; protokollText = ""; $("protokoll").textContent = ""; setzeAusgabe(false); zeigeListe(); });
+  $("leeren").addEventListener("click", function () { eintraege = []; ergebnisse = []; protokollText = ""; geladenBytes = 0; $("protokoll").textContent = ""; setzeAusgabe(false); zeigeListe(); });
 
   function setzeAusgabe(an) { $("zipSpeichern").disabled = !an; $("ordnerSpeichern").disabled = !an; }
 
@@ -118,7 +122,7 @@
           var d = K.dekodiere(e.bytes);
           var r = K.verarbeite(lauf, d.text, { zeichensatz: d.zeichensatz, kodierung: d.kodierung });
           e.ergebnis = r;
-          ergebnisse.push({ name: r.dateiname, bytes: K.kodiere(r.text, r.kodierung) });
+          ergebnisse.push({ name: r.dateiname, bytes: r.bytes });
           if (r.erwartung) ergebnisse.push({ name: r.dateiname + ".erwartung.json", bytes: enc.encode(JSON.stringify(r.erwartung, null, 2) + "\n") });
         } catch (err) {
           var befunde = (err && err.befunde) || [];
@@ -153,8 +157,18 @@
   });
 
   $("ordnerSpeichern").addEventListener("click", function () {
+    var dateien = alleDateien();
     window.showDirectoryPicker({ mode: "readwrite" }).then(function (ordner) {
-      return alleDateien().reduce(function (p, f) {
+      // Nichts überschreiben: vorhandene gleichnamige Dateien brechen das Speichern ab (Audit A5)
+      return dateien.reduce(function (p, f) {
+        return p.then(function () {
+          return ordner.getFileHandle(ZIP.sichererName(f.name)).then(function () {
+            throw new Error("vorhanden");
+          }, function (e) { if (e && e.name !== "NotFoundError" && e.name !== "TypeMismatchError") throw e; });
+        });
+      }, Promise.resolve()).then(function () { return ordner; });
+    }).then(function (ordner) {
+      return dateien.reduce(function (p, f) {
         return p.then(function () {
           return ordner.getFileHandle(ZIP.sichererName(f.name), { create: true })
             .then(function (h) { return h.createWritable(); })
@@ -164,7 +178,7 @@
     }).then(function () {
       $("ausgabeInfo").textContent = "Gespeichert. Bitte nach Sichtprüfung ins Zielverzeichnis übertragen.";
     }, function () {
-      $("ausgabeInfo").textContent = "Speichern abgebrochen oder nicht erlaubt.";
+      $("ausgabeInfo").textContent = "Speichern abgebrochen: nicht erlaubt oder gleichnamige Datei im Ordner vorhanden (nichts überschrieben). Bitte einen leeren Ordner wählen.";
     });
   });
 

@@ -73,6 +73,10 @@
           if (!w || lauf.erzeugt.has(w)) return;
           if (seg.tag === "UNT" && e === 0) return;
           if (seg.tag === "UNZ" && e === 0) return;
+          if (seg.tag === "UNB" && e === 3) return; // Datum/Uhrzeit aus baueUm()
+          if (r.codeSegmente.indexOf(seg.tag) >= 0) return; // Produkt-/Artikelcodes (Codelisten)
+          if (seg.tag === "RFF" && r.rffBehalten.indexOf(wert(seg, 0, 0)) >= 0 && k === 1) return;
+          if (/\d{6,}/.test(w)) b.push(befund("Restscanner", i, seg, e + 1, k + 1, "Ziffernfolge (≥ 6) ohne Ersetzungsregel"));
           var kat = M.klassifiziere(w, r.regelzonen);
           if (kat !== "sonstig" && kat !== "regelzone" && !(M.DUMMY[kat] && M.DUMMY[kat].test(w)))
             b.push(befund("Restscanner", i, seg, e + 1, k + 1, "Kennung (" + kat + ") ohne Dummy-Muster"));
@@ -111,6 +115,7 @@
     datei.mengenGruppen.forEach(function (gr) {
       var neu = gr.liste.map(function (e) { return Number(String(e.neu).replace(",", ".")); });
       gr.liste.forEach(function (e, k) {
+        if (!isFinite(neu[k])) b.push(befund("Stimmigkeit", -1, e.seg, 1, 2, "Wert nicht endlich"));
         if (e.z.v === 0 && neu[k] !== 0) b.push(befund("Stimmigkeit", -1, e.seg, 1, 2, "Nullwert verändert"));
         if (e.z.v !== 0 && neu[k] === 0) b.push(befund("Stimmigkeit", -1, e.seg, 1, 2, "Wert zu Null geworden"));
         if ((e.z.v < 0) !== (neu[k] < 0) && e.z.v !== 0) b.push(befund("Stimmigkeit", -1, e.seg, 1, 2, "Vorzeichen gekippt"));

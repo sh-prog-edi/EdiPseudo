@@ -1,5 +1,17 @@
 # Änderungen
 
+## 0.1.1-prototyp – 11.12.2026
+
+Sicherheitsaudit (`docs/SICHERHEITSAUDIT_20261211.md`):
+
+- A1 (hoch): exakte ISO-8859-1-Dekodierung statt Windows-1252; Rundlaufprüfung der Ausgabebytes; kein Ersatzzeichen `?`
+- A2: Restscanner meldet Ziffernfolgen ab 6 Stellen ohne Regel; `codeSegmente` (PIA) ohne Fehlalarm
+- A3: synthetische Testdaten mit Drama Number und `.invalid`-Domains, Test dazu
+- A4: Gesamtgrenze 500 MB, Zahlen über 15 Stellen abgelehnt, Prüfung auf endliche Werte
+- A5: Speichern in Ordner überschreibt nichts
+- A6: Trusted Types in der CSP
+- A8/A9: Abbruch statt Ersatzzeichen beim Kodieren, Lesefehler werden gemeldet
+
 ## 0.1.0-prototyp – 11.12.2026
 
 Erster Prototyp nach Anforderungen v0.9 (`docs/ANFORDERUNGEN.md`).

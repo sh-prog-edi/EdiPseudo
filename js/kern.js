@@ -57,8 +57,17 @@
     return m ? m[1] : "";
   }
 
+  // Exakte ISO-8859-1-Dekodierung Byte -> Zeichen (U+0000..U+00FF). TextDecoder("iso-8859-1")
+  // liest nach WHATWG-Standard Windows-1252 (0x80 -> €) und ist deshalb NICHT umkehrbar (Audit A1).
+  function latin1(bytes) {
+    var teile = [];
+    for (var i = 0; i < bytes.length; i += 8192)
+      teile.push(String.fromCharCode.apply(null, Array.prototype.slice.call(bytes.subarray(i, i + 8192))));
+    return teile.join("");
+  }
+
   function dekodiere(bytes) {
-    var latin = new TextDecoder("iso-8859-1").decode(bytes);
+    var latin = latin1(bytes);
     var zs = zeichensatzAus(latin);
     if (zs === "UNOW" || zs === "UNOY") {
       try { return { text: new TextDecoder("utf-8", { fatal: true }).decode(bytes), kodierung: "utf-8", zeichensatz: zs }; }
@@ -72,7 +81,8 @@
     var out = new Uint8Array(text.length);
     for (var i = 0; i < text.length; i++) {
       var c = text.charCodeAt(i);
-      out[i] = c < 256 ? c : 63; // '?' – kommt bei ASCII-Ersatzwerten nicht vor
+      if (c > 255) throw new Fehler("Zeichen außerhalb ISO-8859-1 im Ergebnis – Datei nicht ausgegeben");
+      out[i] = c;
     }
     return out;
   }
@@ -483,6 +493,7 @@
     var s = String(w);
     var re = dez === "," ? /^-?\d+(,\d+)?$/ : /^-?\d+(\.\d+)?$/;
     if (!re.test(s)) return null;
+    if (s.replace(/[^0-9]/g, "").length > 15) throw new Fehler("Zahlenwert mit mehr als 15 Stellen – nicht sicher umrechenbar");
     var nk = s.indexOf(dez) >= 0 ? s.length - s.indexOf(dez) - 1 : 0;
     return { v: Number(s.replace(",", ".")), nk: nk, neg: s[0] === "-" };
   }
@@ -644,6 +655,10 @@
       else if (crlf) aus = aus.replace(/\n/g, "\r\n");
 
       var name = dateiname(segs, info.jetzt);
+      // Rundlauf: kodierte Bytes müssen exakt den geprüften Text ergeben (Audit A1)
+      var bytes = kodiere(aus, info.kodierung || "iso-8859-1");
+      var zurueck = (info.kodierung === "utf-8") ? new TextDecoder("utf-8").decode(bytes) : latin1(bytes);
+      if (zurueck !== aus) throw new Fehler("Kodierungsrundlauf fehlgeschlagen – Datei nicht ausgegeben");
       var ergebnis = P.alle({
         lauf: lauf, datei: datei, normal: normal, ausgabe: U.zerlege(aus), ausgabeText: aus, dateiname: name, dez: dez
       });
@@ -652,7 +667,7 @@
         var pids = z13.filter(function (p, i) { return z13.indexOf(p) === i; });
         if (pids.length > 1) datei.warnungen.push("Mehrere Prüf-IDs in der Datei; Erwartung nennt die erste");
         return {
-          text: aus, dateiname: name, kodierung: info.kodierung || "iso-8859-1",
+          text: aus, bytes: bytes, dateiname: name, kodierung: info.kodierung || "iso-8859-1",
           erwartung: pids.length ? { pruefi: pids[0], fehlerfrei: true } : null,
           typen: typen, pruefIds: pids, zaehler: datei.zaehler, warnungen: datei.warnungen,
           versuche: versuch, pruefungen: ergebnis.uebersicht

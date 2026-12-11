@@ -35,7 +35,7 @@ const neu = (opt) => K.neuerLauf(F, R, opt);
 
 const UTILMD = lies("utilmd_synthetisch.edi");
 const ORIGINALWERTE = ["51238696781", "DE0012345678901234567890123456789", "C123456789X", "9912345000002", "9987654000008",
-  "Hanna", "Testfrau", "Probestrasse", "Beispielstadt", "37073", "hanna.testfrau@stadtwerke-erfunden.de", "0551 1234567",
+  "Hanna", "Testfrau", "Probestrasse", "Beispielstadt", "37073", "hanna.testfrau@stadtwerke-erfunden.invalid", "0221 4710 123",
   "DE89370400440532013000", "COBADEFFXXX", "Zaehlerstand", "ABC123456789", "DOK0815471", "VORGANG4711", "REF2025ABC77",
   "1ESY1160123456", "202601010000", "202512200000", "1234.5", "1301.2", "1402.9", "3412"];
 
@@ -150,7 +150,7 @@ test("Positivliste: unbekannter Name in nicht geregeltem Feld stoppt die Ausgabe
   wahr(JSON.stringify(e.befunde).indexOf("Erika") < 0, "Befund enthält keinen Wert");
 });
 test("Restscanner: fremde E-Mail in nicht geregeltem Feld stoppt die Ausgabe", () => {
-  const t = UTILMD.replace("SEQ+Z10'", "SEQ+Z10'\nCAV+Z01:::x@real.de'");
+  const t = UTILMD.replace("SEQ+Z10'", "SEQ+Z10'\nCAV+Z01:::x@real.invalid'");
   wirft(() => K.verarbeite(neu(), t, { jetzt: JETZT }), /Restscanner/);
 });
 test("Restscanner: Geokoordinate oder Flurstück ohne Regel stoppt die Ausgabe", () => {
@@ -161,6 +161,40 @@ test("Nicht freigegebener Typ (MSCONS) wird abgelehnt", () => {
   wirft(() => K.verarbeite(neu(), UTILMD.replace("UTILMD:D:11A", "MSCONS:D:04B"), { jetzt: JETZT }), /nicht freigegeben/);
 });
 test("Keine EDIFACT-Datei wird abgelehnt", () => { wirft(() => K.verarbeite(neu(), "Hallo Welt", {}), /Keine EDIFACT/); });
+
+console.log("Sicherheitsaudit 11.12.2026");
+test("A1: Bytes 0x80–0x9F überstehen Dekodieren/Kodieren exakt (kein '?')", () => {
+  const roh = Buffer.from(UTILMD.replace("SEQ+Z10'", "SEQ+Z10'\nCAV+Z01:::\x80\x9f'"), "latin1");
+  const d = K.dekodiere(new Uint8Array(roh));
+  gleich(d.text.indexOf("\u20ac"), -1, "kein Windows-1252");
+  wahr(d.text.indexOf("\x80\x9f") >= 0, "Rohbytes erhalten");
+  const b = K.kodiere(d.text, d.kodierung); gleich(Buffer.from(b).equals(roh), true, "Rundlauf");
+});
+test("A1: Ergebnis-Bytes entsprechen exakt dem geprüften Text", () => {
+  const r = K.verarbeite(neu(), UTILMD, { jetzt: JETZT });
+  gleich(Buffer.from(r.bytes).toString("latin1"), r.text);
+});
+test("A2: Ziffernfolge ohne Regel (z. B. Kundennummer in CAV) stoppt die Ausgabe", () => {
+  wirft(() => K.verarbeite(neu(), UTILMD.replace("SEQ+Z10'", "SEQ+Z10'\nCAV+Z01:::K-4711234'"), { jetzt: JETZT }), /Ziffernfolge/);
+});
+test("A2: Produktcode in PIA löst keinen Fehlalarm aus und bleibt unverändert", () => {
+  const r = K.verarbeite(neu(), UTILMD.replace("SEQ+Z10'", "SEQ+Z10'\nPIA+5+9991000000044:Z11'"), { jetzt: JETZT });
+  wahr(r.text.indexOf("PIA+5+9991000000044:Z11'") >= 0);
+});
+test("A4: Zahlenwert mit mehr als 15 Stellen wird abgelehnt", () => {
+  wirft(() => K.verarbeite(neu(), UTILMD.replace("QTY+31:3412:KWH'", "QTY+31:12345678901234567:KWH'"), { jetzt: JETZT }), /15 Stellen/);
+});
+test("A6: CSP erzwingt Trusted Types", () => {
+  const h = fs.readFileSync(path.join(W, "index.html"), "utf8");
+  wahr(/require-trusted-types-for 'script'/.test(h) && /trusted-types 'none'/.test(h));
+});
+test("A3: synthetische Testdaten ohne reale Domains/Ortsnetz-Rufnummern", () => {
+  fs.readdirSync(path.join(__dirname, "beispiele")).forEach((n) => {
+    const t = lies(n);
+    wahr(!/@[a-z0-9.-]+\.(de|com|net|org)\b/i.test(t), n + ": reale Domain-Endung");
+    wahr(!/COM\+0(?!30 23125|69 90009|40 66969|221 4710|89 99998)\d/.test(t), n + ": Rufnummer außerhalb Drama Numbers");
+  });
+});
 
 console.log("Lauf über mehrere Dateien");
 test("Gleiche Kennung in zwei Dateien -> gleicher Ersatz; DAR eindeutig und steigend", () => {

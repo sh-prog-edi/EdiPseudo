@@ -1,11 +1,12 @@
 // regeln.js – Ersetzungs- und Prüfregeln für EdiPseudo (datengetrieben, frei editierbar).
 // Inhalt nach der Zuweisung ist reines JSON (Test prüft das).
 (function (g) { g.EDIPSEUDO_REGELN = {
-  "version": "0.1.0",
+  "version": "0.1.1",
   "freigegebeneTypen": ["UTILMD", "APERAK", "CONTRL"],
   "freigabeHinweis": "Weitere Typen (MSCONS, INVOIC, REMADV …) erst mit Rechenregel-Tabelle (Summen, Zählerstandsgänge) – Phase 2/3.",
 
   "rffBehalten": ["Z13"],
+  "codeSegmente": ["PIA"],
   "rffZaehler": ["MG"],
 
   "comArten": {
@@ -36,7 +37,8 @@
 
   "grenzen": {
     "maxDateiBytes": 20971520,
-    "maxDateien": 5000
+    "maxDateien": 5000,
+    "maxGesamtBytes": 524288000
   },
 
   "lecks": {
