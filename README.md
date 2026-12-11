@@ -2,7 +2,7 @@
 
 Lokales Werkzeug, das produktiv gelaufene, fehlerfreie EDIFACT-Nachrichten der Marktkommunikation so verändert, dass kein Rückschluss auf reale Personen, Anschlüsse oder Vorgänge möglich ist. Die Nachrichtenstruktur bleibt dabei unverändert. Die Ergebnisse dienen als „Goldstandard – pseudonymisiert“ für die Referenzsuite des EdifactGenerators.
 
-**Stand:** 0.1.3-prototyp · Anforderungen: [`docs/ANFORDERUNGEN.md`](docs/ANFORDERUNGEN.md) (v0.9) · Sicherheit: [`docs/SICHERHEIT.md`](docs/SICHERHEIT.md), Audit: [`docs/SICHERHEITSAUDIT_20261211.md`](docs/SICHERHEITSAUDIT_20261211.md)
+**Stand:** 0.1.4-prototyp · Anforderungen: [`docs/ANFORDERUNGEN.md`](docs/ANFORDERUNGEN.md) (v0.9) · Sicherheit: [`docs/SICHERHEIT.md`](docs/SICHERHEIT.md), Audit: [`docs/SICHERHEITSAUDIT_20261211.md`](docs/SICHERHEITSAUDIT_20261211.md)
 
 ## Online-Version
 
@@ -38,7 +38,8 @@ Je Datei entstehen:
 | E-Mail, Internet | `….example` |
 | Bank | Dummy-IBAN (gültige Prüfsumme), `DUMYDEFF(XXX)` |
 | Freitext | `Platzhaltertext` |
-| CCI+Z19, CCI+Z21 | EIC-Muster bzw. erste 3 Zeichen + `DUMMY` + Ziffern (übrige CCI bleiben) |
+| CCI Bilanzkreis (Z19, Z28, Z29), Bilanzierungsgebiet (Z20) | EIC-Muster bzw. erste 3 Zeichen + `DUMMY` + Ziffern |
+| CCI Klimazone/Temperaturmessstelle (Z99/ZA0), Definitionscodes (Z38, Z39, Z52, Z53) | gleiche Länge und Zeichenart; übrige CCI bleiben ([`docs/CCI_ANALYSE.md`](docs/CCI_ANALYSE.md)) |
 | Referenzen | `umbau.js` (DAR aus Referenzuhr), sonstige Referenzen gleiche Form |
 | Datumswerte | vollständige Daten (Format 102/203/303/304/717/719) um den Abstand zum neuen Nachrichtendatum verschoben (+0 bis 3 Tage); Jahr, Monat, wiederkehrende Termine, Zeitspannen, Uhrzeiten bleiben ([`docs/DTM_ANALYSE.md`](docs/DTM_ANALYSE.md)) |
 | Mengen | Faktor 0,50–0,90 und ±5 %; steigende Reihen über Differenzen; ab 10 Werten synthetisch |

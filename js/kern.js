@@ -369,10 +369,14 @@
       var ref = wert(seg, 0, 0);
       if (ref) setze(seg, 0, 0, idErsatz(lauf, datei, ref, "referenz"));
       [1, 2].forEach(function (el) { var w = wert(seg, el, 0); if (w) setze(seg, el, 0, kennungErsatz(lauf, datei, w)); });
-    } else if (t === "CCI" && lauf.regeln.cciErsetzen.indexOf(wert(seg, 0, 0)) >= 0) {
-      // z. B. CCI+Z19 (Bilanzkreis), CCI+Z21: Wert in C240 Komponente 1
-      var c = wert(seg, 2, 0);
-      if (c) setze(seg, 2, 0, M.klassifiziere(c, lauf.regeln.regelzonen) === "eic" ? idErsatz(lauf, datei, c, "eic") : idErsatz(lauf, datei, c, "code"));
+    } else if (t === "CCI" && Object.prototype.hasOwnProperty.call(lauf.regeln.cciErsetzen, wert(seg, 0, 0))) {
+      // Bilanzkreise, Bilanzierungsgebiet, Klimazone/Temperaturmessstelle, Definitionscodes (docs/CCI_ANALYSE.md)
+      // Wert steht in C240 Komponente 1 (DE7037)
+      var c = wert(seg, 2, 0), art = lauf.regeln.cciErsetzen[wert(seg, 0, 0)];
+      if (c) {
+        var kat = M.klassifiziere(c, lauf.regeln.regelzonen) === "eic" ? "eic" : art === "code" ? "code" : "referenz";
+        setze(seg, 2, 0, idErsatz(lauf, datei, c, kat));
+      }
     } else if (t === "UCM") {
       var m = wert(seg, 0, 0);
       if (m) setze(seg, 0, 0, idErsatz(lauf, datei, m, "referenz"));

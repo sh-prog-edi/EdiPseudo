@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.1.4-prototyp – 11.12.2026
+
+- CCI-Regel nach Analyse (`docs/CCI_ANALYSE.md`): ersetzt werden nur frei belegte Werte, die einen Marktpartner bzw.
+  das Netzgebiet verraten – Bilanzkreise (Z19, Z28, Z29), Bilanzierungsgebiet (Z20), Klimazone/Temperaturmessstelle
+  (Z99/ZA0) und Definitionscodes (Z38, Z39, Z52, Z53); `regeln.js › cciErsetzen` jetzt mit Ersatzart je Qualifier
+- `CCI+Z21` (Marktgebiet) bleibt unverändert (Korrektur gegenüber 0.1.2/0.1.3); Z18, Z23, Z41, Z60, Z67 und Code-CCI bleiben
+- Positivliste: gelistete Regelzonen-EIC werden nicht gemeldet
+
 ## 0.1.3-prototyp – 11.12.2026
 
 - DTM-Regel nach Formatcode DE2379 statt Qualifierliste (`docs/DTM_ANALYSE.md`): vollständige Daten

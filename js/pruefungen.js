@@ -113,7 +113,7 @@
       if (ZAHLEN[seg.tag]) return;
       seg.elemente.forEach(function (el, e) {
         el.forEach(function (w, k) {
-          if (!w || lauf.erzeugt.has(w) || !/[A-Za-zÄÖÜäöüßÀ-ÿ]{3,}/.test(w)) return;
+          if (!w || lauf.erzeugt.has(w) || lauf.regeln.regelzonen.indexOf(w) >= 0 || !/[A-Za-zÄÖÜäöüßÀ-ÿ]{3,}/.test(w)) return;
           var woerter = w.match(WORT) || [];
           var ok = woerter.every(function (t) { return (t.length <= 3 && t === t.toUpperCase()) || erlaubt.has(t); });
           if (!ok) b.push(befund("Positivliste", i, seg, e + 1, k + 1, "Text nicht aus erlaubter Quelle (ggf. in regeln.js › erlaubteWoerter aufnehmen)"));

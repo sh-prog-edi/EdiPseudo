@@ -228,9 +228,26 @@ test("CCI+Z19 (Bilanzkreis THE…) wird ersetzt, Präfix bleibt, Länge gleich",
   const c = w(segs(r.text).find((x) => x.tag === "CCI" && w(x, 0) === "Z19"), 2, 0);
   wahr(c !== orig && c.startsWith("THEDUMMY") && c.length === orig.length, c);
 });
-test("CCI+Z21 mit EIC wird nach EIC-Muster ersetzt", () => {
-  const r = K.verarbeite(neu(), UTILMD.replace("SEQ+Z10'", "SEQ+Z10'\nCCI+Z21++11XABCDEFGHIJK-L'"), { jetzt: JETZT });
-  wahr(M.DUMMY.eic.test(w(segs(r.text).find((x) => x.tag === "CCI" && w(x, 0) === "Z21"), 2, 0)));
+test("CCI+Z20 (Bilanzierungsgebiet, EIC) wird nach EIC-Muster ersetzt", () => {
+  const r = K.verarbeite(neu(), UTILMD.replace("SEQ+Z10'", "SEQ+Z10'\nCCI+Z20++11YABCDEFGHIJK-L'"), { jetzt: JETZT });
+  wahr(M.DUMMY.eic.test(w(segs(r.text).find((x) => x.tag === "CCI" && w(x, 0) === "Z20"), 2, 0)));
+});
+test("CCI+Z28/Z29 (Bilanzkreis an/von) ersetzt; Z18 Regelzone und Z21 Marktgebiet bleiben", () => {
+  const extra = "CCI+Z28++THE0BFH011110000'\nCCI+Z29++THE0BFH022220000'\nCCI+Z18++10YDE-RWENET---I'\nCCI+Z21++THE0000000000000'";
+  const r = K.verarbeite(neu(), UTILMD.replace("SEQ+Z10'", "SEQ+Z10'\n" + extra), { jetzt: JETZT });
+  const c = (q) => w(segs(r.text).find((x) => x.tag === "CCI" && w(x, 0) === q), 2, 0);
+  wahr(c("Z28").startsWith("THEDUMMY") && c("Z29").startsWith("THEDUMMY") && c("Z28") !== c("Z29"));
+  gleich(c("Z18"), "10YDE-RWENET---I"); gleich(c("Z21"), "THE0000000000000");
+});
+test("CCI+Z38/Z39/Z52/Z53 (Definitionscodes) ersetzt: gleiche Form, gleicher Code -> gleicher Ersatz, keine Positivliste", () => {
+  const extra = "CCI+Z39++HTNT-NORD1'\nCCI+Z38++REG1'\nCCI+Z52++SZD-SWX-01'\nCCI+Z53++LKD7'\nCCI+Z39++HTNT-NORD1'\nCCI+Z41'";
+  const r = K.verarbeite(neu(), UTILMD.replace("SEQ+Z10'", "SEQ+Z10'\n" + extra), { jetzt: JETZT });
+  const alle = (q) => segs(r.text).filter((x) => x.tag === "CCI" && w(x, 0) === q).map((x) => w(x, 2, 0));
+  const z39 = alle("Z39");
+  gleich(z39.length, 2); gleich(z39[0], z39[1], "gleicher Ersatz");
+  wahr(z39[0] !== "HTNT-NORD1" && /^[A-Z]{4}-[A-Z]{4}\d$/.test(z39[0]), z39[0]);
+  wahr(alle("Z38")[0] !== "REG1" && alle("Z52")[0] !== "SZD-SWX-01" && alle("Z53")[0] !== "LKD7");
+  wahr(r.text.indexOf("CCI+Z41'") >= 0, "Z41 ohne Code bleibt");
 });
 test("Andere CCI mit Ziffernfolge bleiben unverändert (kein Fehlalarm)", () => {
   const r = K.verarbeite(neu(), UTILMD.replace("SEQ+Z10'", "SEQ+Z10'\nCCI+Z15++Z01'\nCCI+Z30++9991000000123'"), { jetzt: JETZT });

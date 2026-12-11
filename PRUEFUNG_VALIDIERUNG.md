@@ -1,4 +1,4 @@
-# Prüfung und Validierung – EdiPseudo 0.1.3-prototyp
+# Prüfung und Validierung – EdiPseudo 0.1.4-prototyp
 
 ## 1. Automatische Tests
 
@@ -8,7 +8,7 @@ $env:EDIGEN_PFAD = "E:\EdiGen\edigen\EdifactGenerator"
 node tests\alle_tests.js
 ```
 
-Erwartet: `49 bestanden, 0 fehlgeschlagen` (Stand bei Auslieferung).
+Erwartet: `51 bestanden, 0 fehlgeschlagen` (Stand bei Auslieferung).
 
 ## 2. Oberfläche mit synthetischen Beispielen
 
