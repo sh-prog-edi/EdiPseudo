@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<!-- Sicherheit: keine Inline-Skripte/-Styles, keine Netzzugriffe, keine Formular-/Basis-Umleitung. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EdiPseudo – EDIFACT pseudonymisieren</title>
+<link rel="stylesheet" href="css/edipseudo.css">
+</head>
+<body>
+<div id="einbettschutz" class="einbettschutz">Diese Seite darf nicht in einem fremden Rahmen laufen.</div>
+<header>
+  <h1>EdiPseudo <span id="version" class="version"></span></h1>
+  <p class="untertitel">Produktive EDIFACT-Nachrichten lokal anonymisieren – „Goldstandard – pseudonymisiert“. Alles bleibt auf diesem Rechner.</p>
+</header>
+
+<main>
+  <section class="karte">
+    <h2>1. Dateien laden</h2>
+    <div id="ablage" class="ablage" tabindex="0">Dateien oder Ordner hierher ziehen</div>
+    <div class="zeile">
+      <label class="knopf">Dateien wählen<input id="eingabeDateien" type="file" multiple hidden></label>
+      <label class="knopf">Ordner wählen<input id="eingabeOrdner" type="file" webkitdirectory multiple hidden></label>
+      <button id="leeren" type="button" class="knopf zweit">Liste leeren</button>
+    </div>
+    <p id="ladeInfo" class="hinweis"></p>
+  </section>
+
+  <section class="karte">
+    <h2>2. Optionen</h2>
+    <label class="option"><input id="optPruefziffer" type="checkbox"> MP-Codes mit korrekter Prüfziffer (sonst Endung 997)</label>
+    <p class="hinweis">Freigegebene Nachrichtentypen im Prototyp: <span id="freigabe"></span></p>
+  </section>
+
+  <section class="karte">
+    <h2>3. Pseudonymisieren</h2>
+    <button id="start" type="button" class="knopf haupt" disabled>Pseudonymisieren</button>
+    <table class="liste">
+      <thead><tr><th>#</th><th>Datei (nur hier sichtbar)</th><th>Ergebnis</th><th>Status</th></tr></thead>
+      <tbody id="liste"></tbody>
+    </table>
+  </section>
+
+  <section class="karte">
+    <h2>4. Ausgabe</h2>
+    <p class="hinweis">Der Ausgabeordner ist ein Zwischenstand. Nach Sichtprüfung die Ergebnisse selbst in das Zielverzeichnis übertragen.</p>
+    <div class="zeile">
+      <button id="ordnerSpeichern" type="button" class="knopf" disabled hidden>In Ordner speichern …</button>
+      <button id="zipSpeichern" type="button" class="knopf" disabled>Als ZIP herunterladen</button>
+      <button id="speicherLeeren" type="button" class="knopf warn">Arbeitsspeicher leeren</button>
+    </div>
+    <p id="ausgabeInfo" class="hinweis"></p>
+    <details>
+      <summary>Protokoll (ohne Originalwerte)</summary>
+      <pre id="protokoll" class="protokoll"></pre>
+    </details>
+  </section>
+</main>
+
+<script src="js/einbettschutz.js"></script>
+<script src="daten/regeln.js"></script>
+<script src="daten/fantasie_daten.js"></script>
+<script src="js/version.js"></script>
+<script src="js/umbau.js"></script>
+<script src="js/zufall.js"></script>
+<script src="js/muster.js"></script>
+<script src="js/pruefungen.js"></script>
+<script src="js/kern.js"></script>
+<script src="js/zip.js"></script>
+<script src="js/oberflaeche.js"></script>
+</body>
+</html>

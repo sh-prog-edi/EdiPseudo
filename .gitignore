@@ -1,0 +1,20 @@
+# Produktivdaten und Ergebnisse gehören NIE ins Repository
+originale/
+eingang/
+ausgabe/
+referenznachrichten/
+*.edi
+*.edifact
+*.dat
+*.zip
+PSEUDO_PROTOKOLL.md
+# Ausnahme: synthetische Testnachrichten
+!tests/beispiele/*.edi
+
+# System / Editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+node_modules/

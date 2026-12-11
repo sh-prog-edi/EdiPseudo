@@ -1,0 +1,39 @@
+/* edipseudo.css – schlichtes Layout, hell/dunkel nach Systemeinstellung */
+:root {
+  --hg: #f6f7f9; --karte: #ffffff; --text: #1d2330; --leise: #5b6475; --rand: #d9dde5;
+  --akzent: #2457c5; --ok: #1f7a3d; --fehler: #b42318; --warn: #9a5b00;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --hg: #14171c; --karte: #1c2027; --text: #e6e9ef; --leise: #9aa3b2; --rand: #2d333d;
+          --akzent: #6b98f2; --ok: #4cc27a; --fehler: #f07167; --warn: #e0a33a; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--hg); color: var(--text); }
+header { padding: 24px 32px 8px; }
+h1 { margin: 0; font-size: 24px; }
+.version { font-size: 13px; color: var(--leise); font-weight: normal; }
+.untertitel { margin: 4px 0 0; color: var(--leise); }
+main { padding: 8px 32px 40px; display: grid; gap: 16px; max-width: 1200px; }
+.karte { background: var(--karte); border: 1px solid var(--rand); border-radius: 10px; padding: 16px 20px; }
+h2 { margin: 0 0 12px; font-size: 17px; }
+.zeile { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.knopf { display: inline-block; padding: 7px 14px; border: 1px solid var(--rand); border-radius: 7px; background: var(--hg);
+         color: var(--text); cursor: pointer; font: inherit; }
+.knopf:hover:not(:disabled) { border-color: var(--akzent); }
+.knopf:disabled { opacity: .5; cursor: default; }
+.knopf.haupt { background: var(--akzent); border-color: var(--akzent); color: #fff; }
+.knopf.zweit { color: var(--leise); }
+.knopf.warn { color: var(--warn); }
+.ablage { border: 2px dashed var(--rand); border-radius: 10px; padding: 28px; text-align: center; color: var(--leise); }
+.ablage.aktiv { border-color: var(--akzent); color: var(--akzent); }
+.hinweis { color: var(--leise); font-size: 13px; margin: 8px 0 0; }
+.option { display: block; margin: 4px 0; }
+.liste { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+.liste th, .liste td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--rand); vertical-align: top; word-break: break-all; }
+.liste th { color: var(--leise); font-weight: 600; }
+td.ok { color: var(--ok); }
+td.fehler { color: var(--fehler); word-break: normal; }
+.protokoll { white-space: pre-wrap; font: 12px/1.4 ui-monospace, Consolas, monospace; max-height: 360px; overflow: auto;
+             background: var(--hg); padding: 10px; border-radius: 7px; }
+.einbettschutz { position: fixed; inset: 0; z-index: 9999; background: var(--hg); display: flex; align-items: center;
+                 justify-content: center; font-size: 18px; }

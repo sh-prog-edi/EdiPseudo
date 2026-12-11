@@ -1,0 +1,80 @@
+# EdiPseudo
+
+Lokales Werkzeug, das produktiv gelaufene, fehlerfreie EDIFACT-Nachrichten der Marktkommunikation so verändert, dass kein Rückschluss auf reale Personen, Anschlüsse oder Vorgänge möglich ist. Die Nachrichtenstruktur bleibt dabei unverändert. Die Ergebnisse dienen als „Goldstandard – pseudonymisiert“ für die Referenzsuite des EdifactGenerators.
+
+**Stand:** 0.1.0-prototyp · Anforderungen: [`docs/ANFORDERUNGEN.md`](docs/ANFORDERUNGEN.md) (v0.9) · Sicherheit: [`docs/SICHERHEIT.md`](docs/SICHERHEIT.md)
+
+## Benutzung
+
+1. `index.html` per Doppelklick in Chrome oder Edge öffnen. Es gibt keinen Server und keine Installation, die Seite hat keinen Netzzugriff.
+2. Dateien oder einen Ordner laden (Schaltfläche oder Drag & Drop).
+3. **Pseudonymisieren** klicken. Jede Datei durchläuft die Prüfungen. Bei einem Befund wird sie nicht ausgegeben, und die Tabelle zeigt Segment und Position (nie einen Wert).
+4. **In Ordner speichern** (falls der Browser das unter `file://` anbietet) oder **Als ZIP herunterladen**.
+5. Die Ergebnisse sichten und dann **selbst** ins Zielverzeichnis übertragen, z. B. `E:\EdiGen\referenznachrichten\`.
+6. **Arbeitsspeicher leeren**: Die Seite wird neu geladen, alle Zuordnungen sind verworfen.
+
+Je Datei entstehen:
+- `Nachrichtentyp_Anwendungsreferenz_von_an_yyyymmdd_DAR.txt`: die pseudonymisierte Übertragungsdatei
+- `<datei>.erwartung.json`: `{ "pruefi": "…", "fehlerfrei": true }` für `npm run referenz` im EdifactGenerator
+- `PSEUDO_PROTOKOLL.md` (einmal je Lauf): Zählungen und Prüfergebnisse, ohne Originalwerte
+
+## Was ersetzt wird (Kurzfassung)
+
+| Daten | Ersatz |
+|---|---|
+| MaLo | `555` + 5 Zufallsziffern + `987` |
+| MeLo | `DE555000` + PLZ der Ersatzadresse + `DUMMY000` + 9 Zufallsziffern + `997` |
+| SR/TR/NeLo | Anfangsbuchstabe + `555` + 4 Zufallsziffern + `997` |
+| Zähler | `ZNR` + 5 Zufallsziffern + `997` |
+| MP-Codes | `99555`/`98555` + 5 Zufallsziffern + `997` bzw. `4555` + 6 Zufallsziffern + `997` |
+| EIC | erste 3 Zeichen + `DUMMY` + 7 Ziffern + `X` (Regelzonen bleiben) |
+| Namen, Adressen | aus `daten/fantasie_daten.js` (PLZ 00xxx, erfunden) |
+| Telefon/Fax/Mobil | Drama Numbers der Bundesnetzagentur mit Endung 997 bzw. 97 |
+| E-Mail, Internet | `….example` |
+| Bank | Dummy-IBAN (gültige Prüfsumme), `DUMYDEFF(XXX)` |
+| Freitext | `Platzhaltertext` |
+| Referenzen | `umbau.js` (DAR aus Referenzuhr), sonstige Referenzen gleiche Form |
+| Datumswerte | um den Abstand zum neuen Nachrichtendatum verschoben (+0 bis 3 Tage) |
+| Mengen | Faktor 0,50–0,90 und ±5 %; steigende Reihen über Differenzen; ab 10 Werten synthetisch |
+
+## Aufbau
+
+```
+index.html            Oberfläche (strenge CSP, keine Inline-Skripte)
+css/edipseudo.css
+js/umbau.js           unveränderte Kopie aus dem EdifactGenerator (_engine/umbau.js)
+js/zufall.js          crypto.getRandomValues
+js/muster.js          Ersatzmuster und Formerkennung
+js/kern.js            Verarbeitung einer Datei
+js/pruefungen.js      Struktur, Leck, Restscanner, Positivliste, Stimmigkeit
+js/zip.js             ZIP-Schreiber (store)
+js/oberflaeche.js     Bedienung
+daten/regeln.js       Regeln, Freigaben, Grenzen, erlaubte Wörter (editierbar)
+daten/fantasie_daten.js  Adressen, Namen, Kommunikation (editierbar)
+tests/alle_tests.js   Tests (nur synthetische Nachrichten)
+```
+
+Die Daten- und Regeldateien liegen als `.js` vor, weil die Seite unter `file://` keine Dateien nachladen darf. Der Inhalt nach der Zuweisung ist reines JSON und lässt sich direkt bearbeiten.
+
+## Tests
+
+```powershell
+Set-Location "E:\Werkzeuge\EdiPseudo"
+$env:EDIGEN_PFAD = "E:\EdiGen\edigen\EdifactGenerator"
+node tests\alle_tests.js
+```
+
+Mit `EDIGEN_PFAD` prüft ein Test zusätzlich, ob `js/umbau.js` noch mit dem EdifactGenerator übereinstimmt.
+
+## Grenzen des Prototyps
+
+- **Freigegeben sind nur UTILMD, APERAK und CONTRL.** MSCONS, INVOIC, REMADV und weitere Typen folgen mit der Rechenregel-Tabelle (Summen, Zählerstandsgänge, OBIS). Bis dahin lehnt das Werkzeug sie ab.
+- **NAD-Komponenten** (Name, Straße, Hausnummer, Ort, Ortsteil) werden nach Position und Form erkannt. Das muss noch gegen MIG UTILMD S2.x abgeglichen werden. Was nicht erfasst wird, fängt die Positivliste ab.
+- **Katasterangaben und Geokoordinaten** haben noch keine Ersetzungsregel. Der Restscanner erkennt die typischen Muster und hält die Datei zurück.
+- **Geburtsdatum** wird wie alle Datumswerte verschoben, aber noch nicht vollständig zufällig ersetzt (Qualifier aus MIG nachtragen).
+- **Positivliste:** Unbekannte Fachwörter führen zu einem Befund. Dann `daten/regeln.js › erlaubteWoerter` ergänzen.
+- Ob **„In Ordner speichern“** angeboten wird, hängt vom Browser ab. Der ZIP-Download geht immer.
+
+## Herkunft
+
+`js/umbau.js` stammt aus dem EdifactGenerator (`_engine/umbau.js`, MIT-Lizenz, gleicher Autor) und wird nicht verändert.

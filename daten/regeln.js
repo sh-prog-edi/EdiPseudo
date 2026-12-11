@@ -1,0 +1,67 @@
+// regeln.js – Ersetzungs- und Prüfregeln für EdiPseudo (datengetrieben, frei editierbar).
+// Inhalt nach der Zuweisung ist reines JSON (Test prüft das).
+(function (g) { g.EDIPSEUDO_REGELN = {
+  "version": "0.1.0",
+  "freigegebeneTypen": ["UTILMD", "APERAK", "CONTRL"],
+  "freigabeHinweis": "Weitere Typen (MSCONS, INVOIC, REMADV …) erst mit Rechenregel-Tabelle (Summen, Zählerstandsgänge) – Phase 2/3.",
+
+  "rffBehalten": ["Z13"],
+  "rffZaehler": ["MG"],
+
+  "comArten": {
+    "EM": "email",
+    "TE": "telefon",
+    "FX": "fax",
+    "AL": "mobil",
+    "AJ": "telefon",
+    "AH": "internet"
+  },
+
+  "mpPruefziffer": false,
+
+  "mengen": {
+    "faktorMin": 0.50,
+    "faktorMax": 0.90,
+    "rauschen": 0.05,
+    "langeReiheAb": 10,
+    "segmente": ["QTY", "MOA"]
+  },
+
+  "datum": {
+    "zufallMaxTage": 3,
+    "formate": ["102", "203", "303", "602", "610", "717", "719"]
+  },
+
+  "versuche": 10,
+
+  "grenzen": {
+    "maxDateiBytes": 20971520,
+    "maxDateien": 5000
+  },
+
+  "lecks": {
+    "minZeichenText": 4,
+    "minStellenZahl": 4,
+    "minZeichenTeilstring": 8
+  },
+
+  "regelzonen": [
+    "10YDE-RWENET---I",
+    "10YDE-EON------1",
+    "10YDE-ENBW-----N",
+    "10YDE-VE-------2"
+  ],
+
+  "qualifierPruefungAusnahmen": ["UNB", "UNH", "UNT", "UNZ", "COM", "UCI", "UCM"],
+
+  "erlaubteWoerter": [
+    "UNOA", "UNOB", "UNOC", "UNOD", "UNOE", "UNOF", "UNOW", "UNOY",
+    "UTILMD", "UTILTS", "MSCONS", "APERAK", "CONTRL", "INVOIC", "REMADV",
+    "ORDERS", "ORDRSP", "ORDCHG", "QUOTES", "REQOTE", "IFTSTA", "INSRPT",
+    "PRICAT", "PARTIN", "COMDIS",
+    "EDIGEN", "DUMMY",
+    "KWH", "KWT", "MWH", "MAW", "KVR", "KVH", "MTQ", "MQH", "HUR", "DAY", "ANN", "MON", "WEE", "EUR"
+  ]
+};
+  if (typeof module !== 'undefined' && module.exports) module.exports = g.EDIPSEUDO_REGELN;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
