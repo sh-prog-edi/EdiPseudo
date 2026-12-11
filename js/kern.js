@@ -412,7 +412,7 @@
   function datumTeile(w, fmt) {
     var m;
     if (fmt === "102" && (m = /^(\d{4})(\d{2})(\d{2})$/.exec(w))) return [{ n: tagNr(+m[1], +m[2], +m[3]), rest: "" }];
-    if ((fmt === "203" || fmt === "303") && (m = /^(\d{4})(\d{2})(\d{2})(\d{4}.*)$/.exec(w))) return [{ n: tagNr(+m[1], +m[2], +m[3]), rest: m[4] }];
+    if ((fmt === "203" || fmt === "303" || fmt === "304") && (m = /^(\d{4})(\d{2})(\d{2})(\d{4}.*)$/.exec(w))) return [{ n: tagNr(+m[1], +m[2], +m[3]), rest: m[4] }];
     if (fmt === "717" && (m = /^(\d{4})(\d{2})(\d{2})-(\d{4})(\d{2})(\d{2})$/.exec(w)))
       return [{ n: tagNr(+m[1], +m[2], +m[3]), rest: "" }, { n: tagNr(+m[4], +m[5], +m[6]), rest: "" }];
     if (fmt === "719" && (m = /^(\d{4})(\d{2})(\d{2})(\d{4})-(\d{4})(\d{2})(\d{2})(\d{4})$/.exec(w)))
@@ -436,6 +436,7 @@
     if (/^\d{8}$/.test(w)) return "102";
     if (/^\d{12}$/.test(w)) return "203";
     if (/^\d{12}[+-]\d{2}$/.test(w)) return "303";
+    if (/^\d{14}[+-]\d{2}$/.test(w)) return "304";
     return "";
   }
 
@@ -464,11 +465,12 @@
     var ziele = [];
     segmente.forEach(function (seg, i) {
       if (seg.tag !== "DTM" || wert(seg, 0, 0) === "137") return;
-      if (lauf.regeln.dtmBehalten.indexOf(wert(seg, 0, 0)) >= 0) return; // z. B. Z20 Turnusablesemonat
-      var w = wert(seg, 0, 1), fmt = formatVon(seg);
+      var w = wert(seg, 0, 1), fmt = formatVon(seg), d = lauf.regeln.datum;
       if (!w) return;
-      var teile = lauf.regeln.datum.formate.indexOf(fmt) >= 0 ? datumTeile(w, fmt) : null;
-      if (!teile) { datei.warnungen.push("Segment " + (i + 1) + " DTM: unbekanntes Datumsformat, Wert unverändert"); datei.unverschoben++; return; }
+      // Regel nach Formatcode (docs/DTM_ANALYSE.md): nur vollständige Daten werden verschoben
+      if (d.behalteFormate.indexOf(fmt) >= 0) { zaehle(datei, "datum_behalten"); return; }
+      var teile = d.verschiebeFormate.indexOf(fmt) >= 0 ? datumTeile(w, fmt) : null;
+      if (!teile) { datei.warnungen.push("Segment " + (i + 1) + " DTM+" + String(wert(seg, 0, 0)).replace(/[^A-Z0-9]/g, "").slice(0, 3) + ": unbekanntes Datumsformat, Wert unverändert"); datei.unverschoben++; return; }
       ziele.push({ seg: seg, w: w, fmt: fmt, teile: teile });
     });
     if (!ziele.length) return;
@@ -687,7 +689,7 @@
   }
 
   var api = { neuerLauf: neuerLauf, verarbeite: verarbeite, dekodiere: dekodiere, kodiere: kodiere,
-              dateiname: dateiname, Fehler: Fehler, _intern: { datumTeile: datumTeile, datumBauen: datumBauen, entferneHuelle: entferneHuelle, kurzname: kurzname } };
+              dateiname: dateiname, Fehler: Fehler, formatVon: formatVon, _intern: { datumTeile: datumTeile, datumBauen: datumBauen, entferneHuelle: entferneHuelle, kurzname: kurzname } };
   g.EdiKern = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

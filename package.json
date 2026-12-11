@@ -1,6 +1,6 @@
 {
   "name": "edipseudo",
-  "version": "0.1.2-prototyp",
+  "version": "0.1.3-prototyp",
   "private": true,
   "description": "Lokale Anonymisierung produktiver EDIFACT-Nachrichten (MaKo) zu Goldstandard-Prüfvorlagen für den EdifactGenerator",
   "scripts": {

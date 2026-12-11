@@ -71,7 +71,7 @@ Quelle der Fantasiedaten: `daten/fantasie_daten.js` (60 Adressen, 24 Katasterang
 | Schreibweise | COM | Rufnummern folgen dem Original (`+49` bzw. `0`, Leer-/Trennzeichen); Art der Verbindung (TE/FX/EM …) bleibt. Weil es nur wenige Nummern gibt, können verschiedene Originalnummern dieselbe Ersatznummer erhalten – für die Struktur unerheblich |
 | Adressen | NAD | erfundene Adressen aus der Datei; gleiche Originaladresse ergibt gleiche Ersatzadresse |
 | Katasterangaben, Geokoordinaten | UTILMD | Fantasiewerte aus der Datei |
-| Geburtsdatum | DTM | Zufallsdatum |
+| Geburtsdatum | – | kommt laut AHB in keinem DTM vor (`docs/DTM_ANALYSE.md`) |
 | Kundennummer, Vertragskonto | RFF | Zufallswert gleicher Länge und Zeichenart |
 | Bankverbindung (IBAN, BIC, Kontoinhaber) | FII | Dummy-IBAN und Dummy-BIC; Kontoinhaber aus dem Namenspool |
 | USt-IdNr., Steuernummer | RFF | Dummy gleichen Formats |
@@ -115,10 +115,10 @@ Schließt die letzte Zuordnungsmöglichkeit für den Ursprungsbetrieb (Abfrage �
 | Grundversatz | neues Nachrichtendatum − ursprüngliches Nachrichtendatum (ganze Tage). Damit bleibt der Abstand jedes fachlichen Datums zum Nachrichtendatum gleich, und Fristen (z. B. Lieferbeginn nach Anmeldung) stimmen weiter |
 | Zusatzzufall | **ein** zufälliger Zusatz **je Datei** von 0 bis 3 Tagen. Er wird nur angewendet, wenn dadurch kein Datum die Seite des Nachrichtendatums wechselt (Vergangenes bleibt vergangen, Künftiges bleibt künftig) und das neu gesetzte DTM+Z25 nicht überholt wird; sonst 0 |
 | Gleichlauf | alle fachlichen Daten einer Datei werden um **denselben** Gesamtversatz verschoben, damit Zeiträume und Reihenfolgen erhalten bleiben |
-| Formate | 102 (JJJJMMTT), 203 (JJJJMMTTHHMM), 303 (JJJJMMTTHHMM+ZZ), 719 (Zeitraum), 602 (JJJJ) u. a.; Format, Länge und Zeitzonenangabe bleiben gleich |
+| Formate | verschoben werden 102 (JJJJMMTT), 203 (JJJJMMTTHHMM), 303 (JJJJMMTTHHMM+ZZ), 304 (mit Sekunden), 717/719 (Zeitraum); Format, Länge und Zeitzonenangabe bleiben gleich |
 | Uhrzeit | bleibt unverändert (nur Tage werden verschoben) |
 | Unbekannter Formatcode | Wert bleibt, Warnung im Protokoll |
-| Geburtsdatum | nicht verschoben, sondern komplett zufällig (siehe 4.2) |
+| Formatregel | nur vollständige Daten (DE2379 = 102, 203, 303, 304, 717, 719) werden verschoben; Jahr/Monat (602, 610), wiederkehrende Termine (104, 106), Zeitspannen (802–804), Uhrzeiten (401, 501) und Fristcode (Z01) bleiben unverändert (`docs/DTM_ANALYSE.md`) |
 | Datumsangaben in Freitexten | entfallen ohnehin durch FTX-Ersatz |
 
 **Mengen, Beträge, Preise – Grundsatz: die Nachricht bleibt in sich stimmig**

@@ -2,7 +2,7 @@
 
 Lokales Werkzeug, das produktiv gelaufene, fehlerfreie EDIFACT-Nachrichten der Marktkommunikation so verändert, dass kein Rückschluss auf reale Personen, Anschlüsse oder Vorgänge möglich ist. Die Nachrichtenstruktur bleibt dabei unverändert. Die Ergebnisse dienen als „Goldstandard – pseudonymisiert“ für die Referenzsuite des EdifactGenerators.
 
-**Stand:** 0.1.2-prototyp · Anforderungen: [`docs/ANFORDERUNGEN.md`](docs/ANFORDERUNGEN.md) (v0.9) · Sicherheit: [`docs/SICHERHEIT.md`](docs/SICHERHEIT.md), Audit: [`docs/SICHERHEITSAUDIT_20261211.md`](docs/SICHERHEITSAUDIT_20261211.md)
+**Stand:** 0.1.3-prototyp · Anforderungen: [`docs/ANFORDERUNGEN.md`](docs/ANFORDERUNGEN.md) (v0.9) · Sicherheit: [`docs/SICHERHEIT.md`](docs/SICHERHEIT.md), Audit: [`docs/SICHERHEITSAUDIT_20261211.md`](docs/SICHERHEITSAUDIT_20261211.md)
 
 ## Online-Version
 
@@ -40,7 +40,7 @@ Je Datei entstehen:
 | Freitext | `Platzhaltertext` |
 | CCI+Z19, CCI+Z21 | EIC-Muster bzw. erste 3 Zeichen + `DUMMY` + Ziffern (übrige CCI bleiben) |
 | Referenzen | `umbau.js` (DAR aus Referenzuhr), sonstige Referenzen gleiche Form |
-| Datumswerte | um den Abstand zum neuen Nachrichtendatum verschoben (+0 bis 3 Tage); `DTM+Z20` bleibt |
+| Datumswerte | vollständige Daten (Format 102/203/303/304/717/719) um den Abstand zum neuen Nachrichtendatum verschoben (+0 bis 3 Tage); Jahr, Monat, wiederkehrende Termine, Zeitspannen, Uhrzeiten bleiben ([`docs/DTM_ANALYSE.md`](docs/DTM_ANALYSE.md)) |
 | Mengen | Faktor 0,50–0,90 und ±5 %; steigende Reihen über Differenzen; ab 10 Werten synthetisch |
 
 ## Aufbau
@@ -77,7 +77,6 @@ Mit `EDIGEN_PFAD` prüft ein Test zusätzlich, ob `js/umbau.js` noch mit dem Edi
 - **Freigegeben sind nur UTILMD, APERAK und CONTRL.** MSCONS, INVOIC, REMADV und weitere Typen folgen mit der Rechenregel-Tabelle (Summen, Zählerstandsgänge, OBIS). Bis dahin lehnt das Werkzeug sie ab.
 - **NAD-Komponenten** (Name, Straße, Hausnummer, Ort, Ortsteil) werden nach Position und Form erkannt. Das muss noch gegen MIG UTILMD S2.x abgeglichen werden. Was nicht erfasst wird, fängt die Positivliste ab.
 - **Katasterangaben und Geokoordinaten** haben noch keine Ersetzungsregel. Der Restscanner erkennt die typischen Muster und hält die Datei zurück.
-- **Geburtsdatum** wird wie alle Datumswerte verschoben, aber noch nicht vollständig zufällig ersetzt (Qualifier aus MIG nachtragen).
 - **Positivliste:** Unbekannte Fachwörter führen zu einem Befund. Dann `daten/regeln.js › erlaubteWoerter` ergänzen.
 - Ob **„In Ordner speichern“** angeboten wird, hängt vom Browser ab. Der ZIP-Download geht immer.
 

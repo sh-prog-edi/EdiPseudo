@@ -1,14 +1,13 @@
 // regeln.js – Ersetzungs- und Prüfregeln für EdiPseudo (datengetrieben, frei editierbar).
 // Inhalt nach der Zuweisung ist reines JSON (Test prüft das).
 (function (g) { g.EDIPSEUDO_REGELN = {
-  "version": "0.1.2",
+  "version": "0.1.3",
   "freigegebeneTypen": ["UTILMD", "APERAK", "CONTRL"],
   "freigabeHinweis": "Weitere Typen (MSCONS, INVOIC, REMADV …) erst mit Rechenregel-Tabelle (Summen, Zählerstandsgänge) – Phase 2/3.",
 
   "rffBehalten": ["Z13"],
   "codeSegmente": ["PIA", "CCI"],
   "cciErsetzen": ["Z19", "Z21"],
-  "dtmBehalten": ["Z20"],
   "rffZaehler": ["MG"],
 
   "comArten": {
@@ -32,7 +31,9 @@
 
   "datum": {
     "zufallMaxTage": 3,
-    "formate": ["102", "203", "303", "602", "610", "717", "719"]
+    "verschiebeFormate": ["102", "203", "303", "304", "717", "719"],
+    "behalteFormate": ["602", "610", "104", "106", "401", "501", "802", "803", "804", "Z01"],
+    "hinweis": "Nach Formatcode DE2379 (docs/DTM_ANALYSE.md): vollständige Daten werden verschoben, Teilangaben/Zeitspannen bleiben unverändert"
   },
 
   "versuche": 10,

@@ -1,5 +1,14 @@
 # Änderungen
 
+## 0.1.3-prototyp – 11.12.2026
+
+- DTM-Regel nach Formatcode DE2379 statt Qualifierliste (`docs/DTM_ANALYSE.md`): vollständige Daten
+  (102, 203, 303, 304, 717, 719) werden verschoben; Jahr/Monat (602, 610), wiederkehrende Termine (104, 106),
+  Zeitspannen (802–804), Uhrzeiten (401, 501) und Fristcode (Z01) bleiben unverändert und sind von der Leckprüfung ausgenommen
+- Format 304 (mit Sekunden) wird unterstützt
+- Warnung bei unbekanntem Datumsformat nennt den Qualifier (ohne Wert)
+- `dtmBehalten` entfällt (ersetzt durch `datum.verschiebeFormate` / `datum.behalteFormate`)
+
 ## 0.1.2-prototyp – 11.12.2026
 
 Nach dem ersten Testlauf mit einer echten UTILMD 55001:

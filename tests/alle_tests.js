@@ -197,10 +197,30 @@ test("A3: synthetische Testdaten ohne reale Domains/Ortsnetz-Rufnummern", () => 
 });
 
 console.log("Erster Testlauf 11.12.2026 (UTILMD 55001)");
-test("DTM+Z20 (Turnusablesemonat) bleibt unverändert und löst kein Leck aus", () => {
-  const t = UTILMD.replace("DTM+93:202512200000?+00:303'", "DTM+93:202512200000?+00:303'\nDTM+Z20:1201:106'");
+test("DTM nach Formatcode: Teilangaben/Zeitspannen bleiben (Z20 802, 752 106/104, Z09 602, 492 610, Z01)", () => {
+  const extra = ["DTM+Z20:12:802'", "DTM+752:1201:106'", "DTM+Z21:0103-0110:104'", "DTM+Z09:2027:602'", "DTM+492:202612:610'", "DTM+Z01:02MT:Z01'"];
+  const t = UTILMD.replace("DTM+93:202512200000?+00:303'", "DTM+93:202512200000?+00:303'\n" + extra.join("\n"));
   const r = K.verarbeite(neu(), t, { jetzt: JETZT });
-  wahr(r.text.indexOf("DTM+Z20:1201:106'") >= 0);
+  extra.forEach((x) => wahr(r.text.indexOf(x) >= 0, x));
+  gleich(r.zaehler.datum_behalten, extra.length);
+});
+test("DTM gemischt: Z10 mit 106 bleibt, Z10 mit 303 wird verschoben", () => {
+  const t = UTILMD.replace("DTM+93:202512200000?+00:303'", "DTM+93:202512200000?+00:303'\nDTM+Z10:0101:106'\nDTM+Z10:202603312200?+00:303'");
+  const r = K.verarbeite(neu(), t, { jetzt: JETZT });
+  wahr(r.text.indexOf("DTM+Z10:0101:106'") >= 0, "106 bleibt");
+  wahr(r.text.indexOf("DTM+Z10:202603312200") < 0, "303 verschoben");
+});
+test("DTM mit Format 304 (Sekunden) wird verschoben, Uhrzeit bleibt", () => {
+  const t = UTILMD.replace("DTM+93:202512200000?+00:303'", "DTM+93:202512200000?+00:303'\nDTM+163:20251215123045?+00:304'");
+  const r = K.verarbeite(neu(), t, { jetzt: JETZT });
+  const v = w(segs(r.text).find((x) => x.tag === "DTM" && w(x, 0) === "163"), 0, 1);
+  wahr(v !== "20251215123045+00" && /^\d{8}123045\+00$/.test(v), v);
+});
+test("DTM mit unbekanntem Format bleibt unverändert, Warnung nennt Qualifier ohne Wert", () => {
+  const t = UTILMD.replace("DTM+93:202512200000?+00:303'", "DTM+93:202512200000?+00:303'\nDTM+Z99:ABCD:999'");
+  const r = K.verarbeite(neu(), t, { jetzt: JETZT });
+  wahr(r.text.indexOf("DTM+Z99:ABCD:999'") >= 0);
+  wahr(r.warnungen.some((x) => /DTM\+Z99: unbekanntes Datumsformat/.test(x) && x.indexOf("ABCD") < 0));
 });
 test("CCI+Z19 (Bilanzkreis THE…) wird ersetzt, Präfix bleibt, Länge gleich", () => {
   const orig = "THE0BFH027950000";

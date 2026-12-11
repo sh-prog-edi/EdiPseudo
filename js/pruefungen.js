@@ -13,6 +13,15 @@
     var q = seg && !OHNE_QUALIFIER[seg.tag] ? String(wert(seg, 0, 0)).replace(/[^A-Z0-9]/g, "").slice(0, 3) : "";
     return { pruefung: art, segment: i + 1, tag: seg ? seg.tag + (q ? "+" + q : "") : "", element: el, komponente: k, hinweis: hinweis };
   }
+  function dtmFormat(seg) {
+    var f = wert(seg, 0, 2), w = wert(seg, 0, 1);
+    if (f) return f;
+    if (/^\d{8}$/.test(w)) return "102";
+    if (/^\d{12}$/.test(w)) return "203";
+    if (/^\d{12}[+-]\d{2}$/.test(w)) return "303";
+    if (/^\d{14}[+-]\d{2}$/.test(w)) return "304";
+    return "";
+  }
   function ohneLeerEnde(liste) { var a = liste.slice(); while (a.length && !a[a.length - 1]) a.pop(); return a; }
 
   // ---------------------------------------------------------------- Struktur
@@ -48,7 +57,8 @@
   function leck(datei, ausgabe, ausgabeText, dateiname, regeln) {
     var b = [], min = regeln.lecks.minZeichenTeilstring;
     ausgabe.forEach(function (seg, i) {
-      if (seg.tag === "DTM" && regeln.dtmBehalten.indexOf(wert(seg, 0, 0)) >= 0) return; // bewusst unverändert
+      // Bewusst unveränderte DTM (Teilangaben/Zeitspannen, unbekannte Formate) nicht als Leck werten
+      if (seg.tag === "DTM" && wert(seg, 0, 0) !== "137" && regeln.datum.verschiebeFormate.indexOf(dtmFormat(seg)) < 0) return;
       seg.elemente.forEach(function (el, e) {
         el.forEach(function (w, k) {
           if (!w) return;
