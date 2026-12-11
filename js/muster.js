@@ -40,6 +40,13 @@
   // EIC (16): erste 3 Zeichen bleiben, DUMMY, 7 Ziffern, Prüfzeichen-Platzhalter
   function eic(orig) { return String(orig).slice(0, 3) + "DUMMY" + Z.ziffern(7) + "X"; }
 
+  // Codes wie Gas-Bilanzkreise (THE…): erste 3 Zeichen bleiben, dann DUMMY und Ziffern bis zur Originallänge
+  function codeErsatz(orig) {
+    var s = String(orig);
+    if (s.length < 10) return gleicheForm(s);
+    return s.slice(0, 3) + "DUMMY" + Z.ziffern(s.length - 8);
+  }
+
   // Gleiche Länge und Zeichenart je Stelle (Referenzen, sonstige Kennungen)
   function gleicheForm(orig) {
     var s = String(orig), aus = "";
@@ -87,7 +94,7 @@
   };
 
   var api = { malo: malo, melo: melo, zaehler: zaehler, lokId: lokId, mpCode: mpCode, eic: eic,
-              gleicheForm: gleicheForm, iban: iban, bic: bic, gs1Pruefziffer: gs1Pruefziffer,
+              gleicheForm: gleicheForm, codeErsatz: codeErsatz, iban: iban, bic: bic, gs1Pruefziffer: gs1Pruefziffer,
               klassifiziere: klassifiziere, DUMMY: DUMMY };
   g.EdiMuster = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;

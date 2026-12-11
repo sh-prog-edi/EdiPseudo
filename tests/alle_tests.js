@@ -196,6 +196,32 @@ test("A3: synthetische Testdaten ohne reale Domains/Ortsnetz-Rufnummern", () => 
   });
 });
 
+console.log("Erster Testlauf 11.12.2026 (UTILMD 55001)");
+test("DTM+Z20 (Turnusablesemonat) bleibt unverändert und löst kein Leck aus", () => {
+  const t = UTILMD.replace("DTM+93:202512200000?+00:303'", "DTM+93:202512200000?+00:303'\nDTM+Z20:1201:106'");
+  const r = K.verarbeite(neu(), t, { jetzt: JETZT });
+  wahr(r.text.indexOf("DTM+Z20:1201:106'") >= 0);
+});
+test("CCI+Z19 (Bilanzkreis THE…) wird ersetzt, Präfix bleibt, Länge gleich", () => {
+  const orig = "THE0BFH027950000";
+  const r = K.verarbeite(neu(), UTILMD.replace("SEQ+Z10'", "SEQ+Z10'\nCCI+Z19++" + orig + "'"), { jetzt: JETZT });
+  const c = w(segs(r.text).find((x) => x.tag === "CCI" && w(x, 0) === "Z19"), 2, 0);
+  wahr(c !== orig && c.startsWith("THEDUMMY") && c.length === orig.length, c);
+});
+test("CCI+Z21 mit EIC wird nach EIC-Muster ersetzt", () => {
+  const r = K.verarbeite(neu(), UTILMD.replace("SEQ+Z10'", "SEQ+Z10'\nCCI+Z21++11XABCDEFGHIJK-L'"), { jetzt: JETZT });
+  wahr(M.DUMMY.eic.test(w(segs(r.text).find((x) => x.tag === "CCI" && w(x, 0) === "Z21"), 2, 0)));
+});
+test("Andere CCI mit Ziffernfolge bleiben unverändert (kein Fehlalarm)", () => {
+  const r = K.verarbeite(neu(), UTILMD.replace("SEQ+Z10'", "SEQ+Z10'\nCCI+Z15++Z01'\nCCI+Z30++9991000000123'"), { jetzt: JETZT });
+  wahr(r.text.indexOf("CCI+Z15++Z01'") >= 0);
+});
+test("Befund nennt Segment-Qualifier, aber keinen Wert", () => {
+  const e = wirft(() => K.verarbeite(neu(), UTILMD.replace("SEQ+Z10'", "SEQ+Z10'\nCAV+Z01:::K-4711234'"), { jetzt: JETZT }));
+  const b = e.befunde.find((x) => x.pruefung === "Restscanner");
+  gleich(b.tag, "CAV+Z01"); wahr(JSON.stringify(e.befunde).indexOf("4711234") < 0);
+});
+
 console.log("Lauf über mehrere Dateien");
 test("Gleiche Kennung in zwei Dateien -> gleicher Ersatz; DAR eindeutig und steigend", () => {
   const lauf = neu();

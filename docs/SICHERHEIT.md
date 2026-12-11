@@ -1,6 +1,6 @@
 # EdiPseudo – IT-Sicherheit und Datenschutz im Code
 
-Stand: 0.1.1-prototyp · 11.12.2026 · Audit: [`SICHERHEITSAUDIT_20261211.md`](SICHERHEITSAUDIT_20261211.md)
+Stand: 0.1.2-prototyp · 11.12.2026 · Audit: [`SICHERHEITSAUDIT_20261211.md`](SICHERHEITSAUDIT_20261211.md)
 
 ## Bedrohungsmodell
 
@@ -27,5 +27,6 @@ Stand: 0.1.1-prototyp · 11.12.2026 · Audit: [`SICHERHEITSAUDIT_20261211.md`](S
 - Freigabe durch den Verantwortlichen der Originaldaten und Vereinbarkeitsprüfung (Art. 6 Abs. 4 DSGVO), Vermerk im Verzeichnis der Verarbeitungstätigkeiten (Art. 30)
 - Originale nicht unverschlüsselt auf Wechseldatenträgern ablegen (z. B. BitLocker To Go); nach der Verarbeitung löschen
 - Ergebnisse nur lokal; Transfer ins Zielverzeichnis erst nach Sichtprüfung
-- Repository **privat** halten
+- Repository ist **öffentlich** (nur Code, Fantasiedaten, synthetische Tests); Zwei-Faktor-Anmeldung und Branch-Schutz für `main`, weil die Online-Version (GitHub Pages) stets den aktuellen Stand von `main` ausliefert
+- Echte Produktivdaten mit der lokalen Kopie eines Tags verarbeiten, nicht mit der Online-Version
 - Echte Daten in eigenem Browserprofil ohne Erweiterungen verarbeiten (Audit A10)

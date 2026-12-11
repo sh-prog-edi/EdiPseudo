@@ -7,8 +7,11 @@
 
   var ZAHLEN = { QTY: 1, MOA: 1, PRI: 1, DTM: 1, CNT: 1 };
   function wert(seg, el, k) { return ((seg.elemente[el] || [])[k || 0]) || ""; }
+  // Segmente, deren erstes Element ein WERT ist (kein Qualifier) – dort wird nichts angezeigt
+  var OHNE_QUALIFIER = { UNB: 1, UNH: 1, UNT: 1, UNZ: 1, COM: 1, UCI: 1, UCM: 1, UNA: 1 };
   function befund(art, i, seg, el, k, hinweis) {
-    return { pruefung: art, segment: i + 1, tag: seg ? seg.tag : "", element: el, komponente: k, hinweis: hinweis };
+    var q = seg && !OHNE_QUALIFIER[seg.tag] ? String(wert(seg, 0, 0)).replace(/[^A-Z0-9]/g, "").slice(0, 3) : "";
+    return { pruefung: art, segment: i + 1, tag: seg ? seg.tag + (q ? "+" + q : "") : "", element: el, komponente: k, hinweis: hinweis };
   }
   function ohneLeerEnde(liste) { var a = liste.slice(); while (a.length && !a[a.length - 1]) a.pop(); return a; }
 
@@ -45,6 +48,7 @@
   function leck(datei, ausgabe, ausgabeText, dateiname, regeln) {
     var b = [], min = regeln.lecks.minZeichenTeilstring;
     ausgabe.forEach(function (seg, i) {
+      if (seg.tag === "DTM" && regeln.dtmBehalten.indexOf(wert(seg, 0, 0)) >= 0) return; // bewusst unverändert
       seg.elemente.forEach(function (el, e) {
         el.forEach(function (w, k) {
           if (!w) return;

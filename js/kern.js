@@ -21,7 +21,7 @@
   var M = g.EdiMuster || (req && req("./muster.js"));
   var P = g.EdiPruefungen || (req && req("./pruefungen.js"));
 
-  var ID_KATEGORIEN = { malo: 1, melo: 1, lok: 1, mp: 1, eic: 1, zaehler: 1, iban: 1 };
+  var ID_KATEGORIEN = { malo: 1, melo: 1, lok: 1, mp: 1, eic: 1, zaehler: 1, iban: 1, code: 1 };
   var EPOCHE = Date.UTC(2000, 0, 1);
 
   // ---------------------------------------------------------------- Lauf
@@ -172,6 +172,7 @@
         case "eic": neu = M.eic(o); break;
         case "zaehler": neu = M.zaehler(); break;
         case "iban": neu = M.iban(); break;
+        case "code": neu = M.codeErsatz(o); break;
         default: neu = M.gleicheForm(o);
       }
     } while ((lauf.erzeugt.has(neu) || neu === o) && ++versuch < 50);
@@ -368,6 +369,10 @@
       var ref = wert(seg, 0, 0);
       if (ref) setze(seg, 0, 0, idErsatz(lauf, datei, ref, "referenz"));
       [1, 2].forEach(function (el) { var w = wert(seg, el, 0); if (w) setze(seg, el, 0, kennungErsatz(lauf, datei, w)); });
+    } else if (t === "CCI" && lauf.regeln.cciErsetzen.indexOf(wert(seg, 0, 0)) >= 0) {
+      // z. B. CCI+Z19 (Bilanzkreis), CCI+Z21: Wert in C240 Komponente 1
+      var c = wert(seg, 2, 0);
+      if (c) setze(seg, 2, 0, M.klassifiziere(c, lauf.regeln.regelzonen) === "eic" ? idErsatz(lauf, datei, c, "eic") : idErsatz(lauf, datei, c, "code"));
     } else if (t === "UCM") {
       var m = wert(seg, 0, 0);
       if (m) setze(seg, 0, 0, idErsatz(lauf, datei, m, "referenz"));
@@ -459,6 +464,7 @@
     var ziele = [];
     segmente.forEach(function (seg, i) {
       if (seg.tag !== "DTM" || wert(seg, 0, 0) === "137") return;
+      if (lauf.regeln.dtmBehalten.indexOf(wert(seg, 0, 0)) >= 0) return; // z. B. Z20 Turnusablesemonat
       var w = wert(seg, 0, 1), fmt = formatVon(seg);
       if (!w) return;
       var teile = lauf.regeln.datum.formate.indexOf(fmt) >= 0 ? datumTeile(w, fmt) : null;

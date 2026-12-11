@@ -1,5 +1,15 @@
 # Änderungen
 
+## 0.1.2-prototyp – 11.12.2026
+
+Nach dem ersten Testlauf mit einer echten UTILMD 55001:
+
+- `DTM+Z20` (Turnusablesemonat) bleibt unverändert und ist von der Leckprüfung ausgenommen (`regeln.js › dtmBehalten`)
+- `CCI` gilt als Code-Segment (keine Fehlalarme bei Ziffernfolgen); ersetzt werden nur `CCI+Z19` und `CCI+Z21`
+  (`regeln.js › cciErsetzen`): EIC nach EIC-Muster, sonst erste 3 Zeichen + `DUMMY` + Ziffern bis zur Originallänge
+- Befunde nennen zusätzlich den Segment-Qualifier (z. B. `CCI+Z19`), weiterhin ohne Werte
+- Repository öffentlich: Hinweise zur Online-Version (GitHub Pages) in README und SICHERHEIT
+
 ## 0.1.1-prototyp – 11.12.2026
 
 Sicherheitsaudit (`docs/SICHERHEITSAUDIT_20261211.md`):

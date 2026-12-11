@@ -1,12 +1,14 @@
 // regeln.js – Ersetzungs- und Prüfregeln für EdiPseudo (datengetrieben, frei editierbar).
 // Inhalt nach der Zuweisung ist reines JSON (Test prüft das).
 (function (g) { g.EDIPSEUDO_REGELN = {
-  "version": "0.1.1",
+  "version": "0.1.2",
   "freigegebeneTypen": ["UTILMD", "APERAK", "CONTRL"],
   "freigabeHinweis": "Weitere Typen (MSCONS, INVOIC, REMADV …) erst mit Rechenregel-Tabelle (Summen, Zählerstandsgänge) – Phase 2/3.",
 
   "rffBehalten": ["Z13"],
-  "codeSegmente": ["PIA"],
+  "codeSegmente": ["PIA", "CCI"],
+  "cciErsetzen": ["Z19", "Z21"],
+  "dtmBehalten": ["Z20"],
   "rffZaehler": ["MG"],
 
   "comArten": {
