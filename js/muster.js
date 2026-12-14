@@ -11,7 +11,11 @@
     return "DE555000" + p + "DUMMY000" + Z.ziffern(9) + "997";
   }
 
-  function zaehler() { return "ZNR" + Z.ziffern(5) + "997"; }
+  // Zähler-/Gerätenummer: "MG" + Zufallsziffern, Gesamtlänge wie im Original (mind. 3 Zeichen)
+  function zaehler(orig) {
+    var n = Math.max(String(orig || "").length, 3);
+    return "MG" + Z.ziffern(n - 2);
+  }
 
   // SR/TR/NeLo u. ä. (11 Zeichen, Anfangsbuchstabe bleibt)
   function lokId(orig) {
@@ -87,7 +91,7 @@
   var DUMMY = {
     malo: /^555\d{5}987$/,
     melo: /^DE555000\d{5}DUMMY000\d{9}997$/,
-    zaehler: /^ZNR\d{5}997$/,
+    zaehler: /^MG\d+$/,
     lok: /^[A-Z]555\d{4}997$/,
     mp: /^(99555\d{5}99|98555\d{5}99|4555\d{6}99)\d$/,
     eic: /^\d{2}[A-Z]DUMMY\d{7}X$/

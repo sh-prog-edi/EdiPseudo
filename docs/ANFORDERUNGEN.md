@@ -44,7 +44,7 @@ Stand: 11.12.2026 · Status: Findungsphase abgeschlossen, bereit für Phase 1
 | MaLo-ID (11) | LOC, RFF, IDE | `555` + 5 Zufallsziffern + `987` |
 | MeLo-ID (33) | LOC, RFF | `DE` + `555000` (Netzbetreiber) + **PLZ** (5) + `DUMMY000` + 9 Zufallsziffern + `997` = 2 + 6 + 5 + 8 + 9 + 3 = 33 Zeichen. PLZ = Ersatz-PLZ der zugehörigen Ersatzadresse (00xxx aus `fantasie_daten.js`); ohne Adressbezug eine PLZ aus dem Pool. Gleiche MeLo ergibt im ganzen Lauf dieselbe Ersatz-MeLo |
 | SR-, TR-, NeLo-ID, Tranchen, MaBiS-ZP u. ä. (alle übrigen LOC-IDs) | LOC, RFF | Muster nach Form der ID, Anfangsbuchstabe (C/D/E) bleibt, Rest Dummy-Muster |
-| Zähler, Mengenumwerter, Wandler, Smart-Meter-Gateway, Steuerbox | SEQ/RFF/PIA/CCI, MSCONS, ORDERS-Familie, IFTSTA | `ZNR` + 5 Zufallsziffern + `997` |
+| Zähler, Mengenumwerter, Wandler, Smart-Meter-Gateway, Steuerbox (Gerätenummer) | RFF+MG/Z11/Z14, CAV+Z30 (UTILMD), RFF+MG (MSCONS), RFF+Z09 (ORDERS/QUOTES) | `MG` + Zufallsziffern, Gesamtlänge wie im Original |
 | Konfig-ID / Lokationsbündel mit eingebetteter MeLo/MaLo | SEQ, RFF | eingebettete ID wird durch ihr Pseudonym ersetzt (Regel 2) |
 | MP-Code BDEW | UNB S002/S003, alle NAD-Rollen | `99555` + 5 Zufallsziffern + `997` |
 | MP-Code DVGW | dto. | `98555` + 5 Zufallsziffern + `997` |

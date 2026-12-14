@@ -1,5 +1,14 @@
 # Änderungen
 
+## 0.1.5-prototyp – 14.12.2026
+
+- Zähler-/Gerätenummern: Ersatz `MG` + Zufallsziffern in Originallänge (statt `ZNR…997`), damit auch Nummern ab 6 Stellen
+  vollständig ersetzt werden
+- Fundstellen laut AHB/MIG: `RFF+MG`, `RFF+Z11`, `RFF+Z14` (Smartmeter-Gateway), `CAV+Z30` (Identifikation / Nummer des
+  Gerätes), in ORDERS/QUOTES zusätzlich `RFF+Z09` (`regeln.js › rffZaehler`, `cavZaehler`)
+- gleiche Gerätenummer -> gleicher Ersatz im ganzen Lauf; eingebettete Gerätenummern schon ab 6 Zeichen ersetzt
+- Test „umbau.js identisch“ vergleicht unabhängig von Zeilenenden (CRLF unter Windows)
+
 ## 0.1.4-prototyp – 11.12.2026
 
 - CCI-Regel nach Analyse (`docs/CCI_ANALYSE.md`): ersetzt werden nur frei belegte Werte, die einen Marktpartner bzw.

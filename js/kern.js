@@ -170,7 +170,7 @@
         case "lok": neu = M.lokId(o); break;
         case "mp": neu = M.mpCode(o, !!lauf.optionen.mpPruefziffer || !!lauf.regeln.mpPruefziffer); break;
         case "eic": neu = M.eic(o); break;
-        case "zaehler": neu = M.zaehler(); break;
+        case "zaehler": neu = M.zaehler(o); break;
         case "iban": neu = M.iban(); break;
         case "code": neu = M.codeErsatz(o); break;
         default: neu = M.gleicheForm(o);
@@ -361,7 +361,11 @@
     } else if (t === "RFF") {
       var q = wert(seg, 0, 0), r = wert(seg, 0, 1);
       if (!r || lauf.regeln.rffBehalten.indexOf(q) >= 0) return;
-      setze(seg, 0, 1, lauf.regeln.rffZaehler.indexOf(q) >= 0 ? idErsatz(lauf, datei, r, "zaehler") : kennungErsatz(lauf, datei, r));
+      setze(seg, 0, 1, istZaehlerRff(lauf, datei, q) ? idErsatz(lauf, datei, r, "zaehler") : kennungErsatz(lauf, datei, r));
+    } else if (t === "CAV" && lauf.regeln.cavZaehler.indexOf(wert(seg, 0, 0)) >= 0) {
+      // CAV+Z30: Identifikation / Nummer des Gerätes in C889 Komponente 4 (DE7110)
+      var g = wert(seg, 0, 3);
+      if (g) setze(seg, 0, 3, idErsatz(lauf, datei, g, "zaehler"));
     } else if (t === "IDE" && wert(seg, 0, 0) !== "24") {
       var v = wert(seg, 1, 0);
       if (v) setze(seg, 1, 0, kennungErsatz(lauf, datei, v));
@@ -385,11 +389,20 @@
 
   var ZAHLEN_SEGMENTE = { QTY: 1, MOA: 1, PRI: 1, DTM: 1, CNT: 1 };
 
+  // RFF-Qualifier für Gerätenummern: allgemein und je Nachrichtentyp (regeln.js › rffZaehler)
+  function istZaehlerRff(lauf, datei, q) {
+    var r = lauf.regeln.rffZaehler;
+    return (r["*"] || []).indexOf(q) >= 0 || ((datei.typ && r[datei.typ]) || []).indexOf(q) >= 0;
+  }
+
   // Schritt 4: eingebettete Kennungen als Teilstring ersetzen
   function ersetzeEingebettet(lauf, datei, segmente) {
     var min = lauf.regeln.lecks.minZeichenTeilstring;
     var liste = [];
-    lauf.ids.forEach(function (neu, orig) { if (ID_KATEGORIEN[lauf.idKat.get(orig)] && orig.length >= min) liste.push([orig, neu]); });
+    lauf.ids.forEach(function (neu, orig) {
+      var kat = lauf.idKat.get(orig);
+      if (ID_KATEGORIEN[kat] && orig.length >= (kat === "zaehler" ? Math.min(min, 6) : min)) liste.push([orig, neu]);
+    });
     if (!liste.length) return;
     liste.sort(function (a, b) { return b[0].length - a[0].length; });
     segmente.forEach(function (seg) {
@@ -622,7 +635,11 @@
         else if (seg.tag === "UNH") { kontext = { person: null, firma: null, ansprechpartner: false }; }
       });
       // 3. Kennungen
-      segs.forEach(function (seg, i) { datei.segNr = i + 1; bearbeiteKennungen(lauf, datei, seg); });
+      segs.forEach(function (seg, i) {
+        datei.segNr = i + 1;
+        if (seg.tag === "UNH") datei.typ = wert(seg, 1, 0);
+        bearbeiteKennungen(lauf, datei, seg);
+      });
       // 4. eingebettete Kennungen
       ersetzeEingebettet(lauf, datei, segs);
 

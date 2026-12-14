@@ -2,7 +2,7 @@
 
 Lokales Werkzeug, das produktiv gelaufene, fehlerfreie EDIFACT-Nachrichten der Marktkommunikation so verändert, dass kein Rückschluss auf reale Personen, Anschlüsse oder Vorgänge möglich ist. Die Nachrichtenstruktur bleibt dabei unverändert. Die Ergebnisse dienen als „Goldstandard – pseudonymisiert“ für die Referenzsuite des EdifactGenerators.
 
-**Stand:** 0.1.4-prototyp · Anforderungen: [`docs/ANFORDERUNGEN.md`](docs/ANFORDERUNGEN.md) (v0.9) · Sicherheit: [`docs/SICHERHEIT.md`](docs/SICHERHEIT.md), Audit: [`docs/SICHERHEITSAUDIT_20261211.md`](docs/SICHERHEITSAUDIT_20261211.md)
+**Stand:** 0.1.5-prototyp · Anforderungen: [`docs/ANFORDERUNGEN.md`](docs/ANFORDERUNGEN.md) (v0.9) · Sicherheit: [`docs/SICHERHEIT.md`](docs/SICHERHEIT.md), Audit: [`docs/SICHERHEITSAUDIT_20261211.md`](docs/SICHERHEITSAUDIT_20261211.md)
 
 ## Online-Version
 
@@ -30,7 +30,7 @@ Je Datei entstehen:
 | MaLo | `555` + 5 Zufallsziffern + `987` |
 | MeLo | `DE555000` + PLZ der Ersatzadresse + `DUMMY000` + 9 Zufallsziffern + `997` |
 | SR/TR/NeLo | Anfangsbuchstabe + `555` + 4 Zufallsziffern + `997` |
-| Zähler | `ZNR` + 5 Zufallsziffern + `997` |
+| Zähler-/Gerätenummern | `MG` + Zufallsziffern in Originallänge (RFF+MG/Z11/Z14, CAV+Z30; ORDERS/QUOTES RFF+Z09) |
 | MP-Codes | `99555`/`98555` + 5 Zufallsziffern + `997` bzw. `4555` + 6 Zufallsziffern + `997` |
 | EIC | erste 3 Zeichen + `DUMMY` + 7 Ziffern + `X` (Regelzonen bleiben) |
 | Namen, Adressen | aus `daten/fantasie_daten.js` (PLZ 00xxx, erfunden) |

@@ -59,7 +59,8 @@ test("Kennungsmuster: MaLo, MeLo (33, PLZ der Ersatzadresse), SR, MP, Zähler", 
   gleich(melo.slice(8, 13), plz, "MeLo-PLZ = Ersatz-PLZ");
   wahr(/^C555\d{4}997$/.test(loc("Z19")), "SR");
   wahr(/^99555\d{5}997$/.test(w(s[0], 1)), "MP-Code UNB");
-  wahr(/^ZNR\d{5}997$/.test(w(s.find((x) => x.tag === "RFF" && w(x, 0) === "MG"), 0, 1)), "Zähler");
+  const zn = w(s.find((x) => x.tag === "RFF" && w(x, 0) === "MG"), 0, 1);
+  wahr(/^MG\d{12}$/.test(zn), "Zähler MG + Ziffern, Länge wie Original (14): " + zn);
   gleich(w(s.find((x) => x.tag === "RFF" && w(x, 0) === "Z13"), 0, 1), "55001", "Prüf-ID unverändert");
 });
 test("Eingebettete MeLo in Konfig-ID ersetzt", () => {
@@ -259,6 +260,24 @@ test("Befund nennt Segment-Qualifier, aber keinen Wert", () => {
   gleich(b.tag, "CAV+Z01"); wahr(JSON.stringify(e.befunde).indexOf("4711234") < 0);
 });
 
+console.log("Zählernummern (14.12.2026)");
+test("Gerätenummer in RFF+MG, RFF+Z14 und CAV+Z30: MG + Ziffern in Originallänge, gleiche Nummer -> gleicher Ersatz", () => {
+  const extra = "SEQ+Z03'\nCCI+E13++AHZ'\nCAV+Z30:::1ESY1160123456'\nRFF+Z14:EDYZ0012345678'\nCAV+Z30:::4711088'";
+  const r = K.verarbeite(neu(), UTILMD.replace("SEQ+Z10'", extra + "\nSEQ+Z10'"), { jetzt: JETZT }), s = segs(r.text);
+  const mg = w(s.find((x) => x.tag === "RFF" && w(x, 0) === "MG"), 0, 1);
+  const cav = s.filter((x) => x.tag === "CAV" && w(x, 0) === "Z30").map((x) => w(x, 0, 3));
+  gleich(cav[0], mg, "gleiche Gerätenummer -> gleicher Ersatz");
+  wahr(/^MG\d{5}$/.test(cav[1]), "7-stellige Nummer -> MG + 5 Ziffern: " + cav[1]);
+  const smgw = w(s.find((x) => x.tag === "RFF" && w(x, 0) === "Z14"), 0, 1);
+  wahr(/^MG\d{12}$/.test(smgw), "SMGW " + smgw);
+  ["1ESY1160123456", "EDYZ0012345678", "4711088"].forEach((o) => wahr(r.text.indexOf(o) < 0, "Original noch enthalten"));
+});
+test("Gerätenummer ab 6 Stellen auch eingebettet ersetzt", () => {
+  const extra = "CAV+Z30:::654321'\nCAV+Z01:::GER-654321'";
+  const r = K.verarbeite(neu(), UTILMD.replace("SEQ+Z10'", "SEQ+Z10'\n" + extra), { jetzt: JETZT });
+  wahr(r.text.indexOf("654321") < 0, "eingebettete Nummer ersetzt");
+});
+
 console.log("Lauf über mehrere Dateien");
 test("Gleiche Kennung in zwei Dateien -> gleicher Ersatz; DAR eindeutig und steigend", () => {
   const lauf = neu();
@@ -334,7 +353,8 @@ test("umbau.js identisch mit EdiGen (übersprungen, wenn EdiGen nicht gefunden)"
   const kandidaten = [process.env.EDIGEN_PFAD, "E:\\EdiGen\\edigen\\EdifactGenerator", path.join(W, "..", "EdifactGenerator")].filter(Boolean);
   const pfad = kandidaten.map((p) => path.join(p, "_engine", "umbau.js")).find((p) => fs.existsSync(p));
   if (!pfad) { console.log("       (EdiGen nicht gefunden – EDIGEN_PFAD setzen)"); return; }
-  const h = (f) => crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex");
+  // Zeilenenden normieren: Git unter Windows (core.autocrlf) checkt mit CRLF aus, der Inhalt ist trotzdem gleich
+  const h = (f) => crypto.createHash("sha256").update(fs.readFileSync(f, "latin1").replace(/\r\n/g, "\n"), "latin1").digest("hex");
   gleich(h(path.join(W, "js/umbau.js")), h(pfad), "umbau.js weicht ab – Kopie aktualisieren");
 });
 
