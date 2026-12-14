@@ -89,6 +89,7 @@
           if (seg.tag === "UNZ" && e === 0) return;
           if (seg.tag === "UNB" && e === 3) return; // Datum/Uhrzeit aus baueUm()
           if (r.codeSegmente.indexOf(seg.tag) >= 0) return; // Produkt-/Artikelcodes (Codelisten)
+          if (seg.tag === "CAV" && r.cavCodes.indexOf(wert(seg, 0, 0)) >= 0) return; // z. B. ZH9: Code aus Codeliste der Konfigurationen
           if (seg.tag === "RFF" && r.rffBehalten.indexOf(wert(seg, 0, 0)) >= 0 && k === 1) return;
           if (/\d{6,}/.test(w)) b.push(befund("Restscanner", i, seg, e + 1, k + 1, "Ziffernfolge (≥ 6) ohne Ersetzungsregel"));
           var kat = M.klassifiziere(w, r.regelzonen);

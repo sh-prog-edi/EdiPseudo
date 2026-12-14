@@ -288,6 +288,18 @@ test("CAV+ZV4: Ziffern -> Ziffern, Buchstaben -> Buchstaben, Bindestriche bleibe
   wahr(v[0] !== orig && /^[A-Z]{2}\d{2}-[a-z]{2}\d{3}-[A-Z]\d$/.test(v[0]), v[0]);
 });
 
+console.log("CAV mit MP-ID und Produkteigenschaft (14.12.2026)");
+test("CAV+Z88/Z89/Z90/Z91/ZB4/ZF0: MP-ID ersetzt, gleich wie im NAD; CAV+ZH9 (Codeliste) bleibt ohne Fehlalarm", () => {
+  const extra = ["CAV+Z91:9912345000002::Z39'", "CAV+ZF0:9987654000008'", "CAV+Z88:4012345000009'", "CAV+Z89:9900000000017'",
+                 "CAV+Z90:9800000000001'", "CAV+ZB4:9911111000009'", "CAV+ZH9:::9991000000123'"].join("\n");
+  const r = K.verarbeite(neu(), UTILMD.replace("SEQ+Z10'", "SEQ+Z10'\n" + extra), { jetzt: JETZT }), s = segs(r.text);
+  const cav = (q) => w(s.find((x) => x.tag === "CAV" && w(x, 0) === q), 0, 1);
+  gleich(cav("Z91"), w(s.find((x) => x.tag === "NAD" && w(x, 0) === "MS"), 1), "gleiche MP-ID -> gleicher Ersatz");
+  ["Z91", "ZF0", "Z88", "Z89", "Z90", "ZB4"].forEach((q) => wahr(M.DUMMY.mp.test(cav(q)), q + ": " + cav(q)));
+  wahr(r.text.indexOf("CAV+ZH9:::9991000000123'") >= 0, "ZH9 unverändert");
+  wahr(r.text.indexOf("CAV+Z91:") >= 0 && /CAV\+Z91:\d{13}::Z39'/.test(r.text), "Z39-Code bleibt");
+});
+
 console.log("Lauf über mehrere Dateien");
 test("Gleiche Kennung in zwei Dateien -> gleicher Ersatz; DAR eindeutig und steigend", () => {
   const lauf = neu();

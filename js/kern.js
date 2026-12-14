@@ -366,6 +366,10 @@
       // CAV+Z30: Identifikation / Nummer des Gerätes in C889 Komponente 4 (DE7110)
       var g = wert(seg, 0, 3);
       if (g) setze(seg, 0, 3, idErsatz(lauf, datei, g, "zaehler"));
+    } else if (t === "CAV" && lauf.regeln.cavMarktpartner.indexOf(wert(seg, 0, 0)) >= 0) {
+      // CAV+Z88/Z89/Z90/Z91/ZB4/ZF0 (NB, LF, ÜNB, MSB, MSB alt, gMSB): MP-ID in C889 Komponente 2 (DE1131)
+      var mpid = wert(seg, 0, 1);
+      if (mpid) setze(seg, 0, 1, kennungErsatz(lauf, datei, mpid));
     } else if (t === "CAV" && lauf.regeln.cavGleicheForm.indexOf(wert(seg, 0, 0)) >= 0) {
       // z. B. CAV+ZV4 (Wertedetails zum Produkt): Merkmalswert in C889 Komponente 4/5 (DE7110)
       // Ziffern -> Zufallsziffern, Buchstaben -> Zufallsbuchstaben, alle anderen Zeichen (z. B. "-") bleiben

@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.1.7-prototyp – 14.12.2026
+
+- CAV mit MP-ID (DE1131) laut AHB: `Z88` NB, `Z89` LF, `Z90` ÜNB, `Z91` MSB, `ZB4` MSB alt, `ZF0` gMSB – MP-ID wird wie im
+  UNB/NAD ersetzt (gleiche MP-ID -> gleicher Ersatz) (`regeln.js › cavMarktpartner`)
+- `CAV+ZH9` (Code der Produkteigenschaft aus der Codeliste der Konfigurationen) bleibt unverändert, kein Fehlalarm
+  im Restscanner (`regeln.js › cavCodes`)
+
 ## 0.1.6-prototyp – 14.12.2026
 
 - `CAV+ZV4` (Wertedetails zum Produkt, UTILMD/ORDERS): Merkmalswert (DE7110) wird ersetzt – Ziffern durch Zufallsziffern,

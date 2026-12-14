@@ -1,7 +1,7 @@
 // regeln.js – Ersetzungs- und Prüfregeln für EdiPseudo (datengetrieben, frei editierbar).
 // Inhalt nach der Zuweisung ist reines JSON (Test prüft das).
 (function (g) { g.EDIPSEUDO_REGELN = {
-  "version": "0.1.6",
+  "version": "0.1.7",
   "freigegebeneTypen": ["UTILMD", "APERAK", "CONTRL"],
   "freigabeHinweis": "Weitere Typen (MSCONS, INVOIC, REMADV …) erst mit Rechenregel-Tabelle (Summen, Zählerstandsgänge) – Phase 2/3.",
 
@@ -17,6 +17,8 @@
   "rffZaehler": { "*": ["MG", "Z11", "Z14"], "ORDERS": ["Z09"], "QUOTES": ["Z09"] },
   "cavZaehler": ["Z30"],
   "cavGleicheForm": ["ZV4"],
+  "cavMarktpartner": ["Z88", "Z89", "Z90", "Z91", "ZB4", "ZF0"],
+  "cavCodes": ["ZH9"],
 
   "comArten": {
     "EM": "email",
