@@ -1,5 +1,20 @@
 # Änderungen
 
+## 0.2.0-prototyp – 14.12.2026
+
+Regeln auf alle Nachrichtentypen übertragen (`docs/TYPEN_ANALYSE.md`):
+
+- freigegeben: MSCONS, INVOIC, REMADV, COMDIS, ORDERS, ORDRSP, ORDCHG, QUOTES, REQOTE, IFTSTA, INSRPT, UTILTS, PRICAT, PARTIN
+  (zusätzlich zu UTILMD, APERAK, CONTRL)
+- neue Fundstellen: DOC-Dokumentnummer, CNI/EQD-Vorgangsnummer, GIN-Herstellernummer, LOC+237 Bilanzkreis, PARTIN RFF+Z25
+  Faxnummer, QUOTES CAV+ZW0/ZW1 (SIM, IMSI); RFF-Ausnahmen je Typ (`rffBehalten` jetzt je Nachrichtentyp)
+- Mengenreihen je Kontext (LIN/LOC/SEQ/DOC); MSCONS-Reihen unabhängig vom Mengenqualifier; zeitliche Mengen, Prozentsätze,
+  Korrekturfaktor und Sperrkosten bleiben; PRICAT bleibt komplett
+- neues Modul `js/betraege.js`: INVOIC-Beträge über im Original erkannte Rechenbeziehungen neu berechnet
+  (Position, Steuergruppe, Kopf), REMADV/COMDIS-Summen; Stimmigkeitsprüfung prüft jede erkannte Beziehung
+- Positivliste: Produkt-/Gerätetexte (PRICAT IMD, QUOTES CAV+ZV8/ZV9/ZW2/ZW3) ausgenommen; LIN als Code-Segment
+- synthetische Beispiele und Tests für MSCONS, INVOIC, REMADV, PARTIN, ORDERS, UTILTS, QUOTES, IFTSTA
+
 ## 0.1.7-prototyp – 14.12.2026
 
 - CAV mit MP-ID (DE1131) laut AHB: `Z88` NB, `Z89` LF, `Z90` ÜNB, `Z91` MSB, `ZB4` MSB alt, `ZF0` gMSB – MP-ID wird wie im

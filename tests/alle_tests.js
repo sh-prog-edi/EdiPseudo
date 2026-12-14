@@ -158,8 +158,8 @@ test("Restscanner: Geokoordinate oder Flurstück ohne Regel stoppt die Ausgabe",
   wirft(() => K.verarbeite(neu(), UTILMD.replace("SEQ+Z10'", "SEQ+Z10'\nCAV+Z01:::51.534123'"), { jetzt: JETZT }), /Geokoordinaten/);
   wirft(() => K.verarbeite(neu(), UTILMD.replace("SEQ+Z10'", "SEQ+Z10'\nCAV+Z01:::123/4'"), { jetzt: JETZT }), /Flurst/);
 });
-test("Nicht freigegebener Typ (MSCONS) wird abgelehnt", () => {
-  wirft(() => K.verarbeite(neu(), UTILMD.replace("UTILMD:D:11A", "MSCONS:D:04B"), { jetzt: JETZT }), /nicht freigegeben/);
+test("Unbekannter Nachrichtentyp wird abgelehnt", () => {
+  wirft(() => K.verarbeite(neu(), UTILMD.replace("UTILMD:D:11A", "XYZABC:D:04B"), { jetzt: JETZT }), /nicht freigegeben/);
 });
 test("Keine EDIFACT-Datei wird abgelehnt", () => { wirft(() => K.verarbeite(neu(), "Hallo Welt", {}), /Keine EDIFACT/); });
 
@@ -298,6 +298,73 @@ test("CAV+Z88/Z89/Z90/Z91/ZB4/ZF0: MP-ID ersetzt, gleich wie im NAD; CAV+ZH9 (Co
   ["Z91", "ZF0", "Z88", "Z89", "Z90", "ZB4"].forEach((q) => wahr(M.DUMMY.mp.test(cav(q)), q + ": " + cav(q)));
   wahr(r.text.indexOf("CAV+ZH9:::9991000000123'") >= 0, "ZH9 unverändert");
   wahr(r.text.indexOf("CAV+Z91:") >= 0 && /CAV\+Z91:\d{13}::Z39'/.test(r.text), "Z39-Code bleibt");
+});
+
+console.log("Weitere Nachrichtentypen (14.12.2026)");
+const num = (s) => Number(String(s).replace(",", "."));
+const moa = (s, q) => s.filter((x) => x.tag === "MOA" && w(x, 0) === q).map((x) => num(w(x, 0, 1)));
+test("Alle synthetischen Beispiele aller Typen bestehen die Prüfungen", () => {
+  const lauf = neu();
+  fs.readdirSync(path.join(__dirname, "beispiele")).forEach((n) => {
+    const r = K.verarbeite(lauf, lies(n), { jetzt: JETZT });
+    Object.keys(r.pruefungen).forEach((k) => gleich(r.pruefungen[k], "OK", n + " " + k));
+  });
+});
+test("INVOIC: Rechenbeziehungen bleiben stimmig, Beträge geändert, Preise/Steuersatz/Tage unverändert", () => {
+  for (let i = 0; i < 30; i++) {
+    const r = K.verarbeite(neu(), lies("invoic_synthetisch.edi"), { jetzt: JETZT }), s = segs(r.text);
+    const q47 = num(w(s.find((x) => x.tag === "QTY" && w(x, 0) === "47"), 0, 1));
+    const p203 = moa(s, "203");
+    gleich(p203[0], Math.round(q47 * 0.08 * 100) / 100, "203 = Menge × Preis");
+    gleich(p203[1], 36.5, "203 = Tage × Preis (tarifgleich)");
+    const s125 = moa(s, "125")[0], s161 = moa(s, "161")[0], k77 = moa(s, "77")[0], g113 = moa(s, "113"), g115 = moa(s, "115")[0], k9 = moa(s, "9")[0];
+    gleich(Math.round((p203[0] + p203[1]) * 100), Math.round(s125 * 100), "125 = Σ203");
+    gleich(Math.round(s125 * 19), Math.round(s161 * 100), "161 = 125 × 19 %");
+    gleich(Math.round((s125 + s161) * 100), Math.round(k77 * 100), "77 = 125 + 161");
+    gleich(Math.round(g113[1] * 19), Math.round(g115 * 100), "115 = 113 × 19 %");
+    gleich(Math.round((g113[1] + g115) * 100), Math.round(g113[0] * 100), "Kopf 113 = 113 + 115");
+    gleich(Math.round((k77 - g113[0]) * 100), Math.round(k9 * 100), "9 = 77 − 113");
+    wahr(k77 !== 157.68 && k9 !== 57.68, "Beträge geändert");
+    wahr(r.text.indexOf("PRI+CAL:0.08000'") >= 0 && r.text.indexOf("QTY+136:365:DAY'") >= 0 && r.text.indexOf(":::19+S'") >= 0, "Preis/Tage/Satz");
+  }
+});
+test("REMADV: Summenbetrag = Σ Überweisungsbeträge, 12 = 9 je Dokument, Dokumentnummern ersetzt", () => {
+  const r = K.verarbeite(neu(), lies("remadv_synthetisch.edi"), { jetzt: JETZT }), s = segs(r.text);
+  const m9 = moa(s, "9"), m12 = moa(s, "12");
+  gleich(m12[0], m9[0]); gleich(m12[1], m9[1]);
+  gleich(Math.round((m12[0] + m12[1]) * 100), Math.round(m12[2] * 100), "Summe");
+  wahr(r.text.indexOf("RE2025001234") < 0 && r.text.indexOf("177.68") < 0);
+});
+test("MSCONS: Zählerstände je LIN steigend, Lastgang synthetisch, Null bleibt, Gerätenummer MG", () => {
+  const r = K.verarbeite(neu(), lies("mscons_synthetisch.edi"), { jetzt: JETZT }), s = segs(r.text);
+  const lin2 = s.findIndex((x) => x.tag === "LIN" && w(x, 0) === "2");
+  const qs = s.map((x, i) => [x, i]).filter(([x]) => x.tag === "QTY");
+  const stand = qs.filter(([, i]) => i < lin2).map(([x]) => num(w(x, 0, 1)));
+  const gang = qs.filter(([, i]) => i > lin2).map(([x]) => num(w(x, 0, 1)));
+  gleich(stand.length, 3); wahr(stand[0] <= stand[1] && stand[1] <= stand[2], "steigend");
+  gleich(gang.length, 12); gleich(gang[2], 0, "Null bleibt");
+  wahr(/^MG\d{12}$/.test(w(s.find((x) => x.tag === "RFF" && w(x, 0) === "MG"), 0, 1)));
+});
+test("PARTIN: Faxnummer in RFF+Z25 als Drama Number, Bank, Bilanzkreis, Adresse ersetzt", () => {
+  const r = K.verarbeite(neu(), lies("partin_synthetisch.edi"), { jetzt: JETZT }), s = segs(r.text);
+  wahr(/^0(40 66969|221 4710)997$/.test(w(s.find((x) => x.tag === "RFF" && w(x, 0) === "Z25"), 0, 1)), "Fax");
+  ["DE89370400440532013000", "THE0BFH027950000", "Probestrasse", "0221 4710 456", "Commerzbank"].forEach((o) => wahr(r.text.indexOf(o) < 0, o));
+});
+test("UTILTS: Zählzeitcode in CCI+Z39 und RFF+Z27 gleich ersetzt, RFF+Z23 (Rechenschritt) bleibt", () => {
+  const r = K.verarbeite(neu(), lies("utilts_synthetisch.edi"), { jetzt: JETZT }), s = segs(r.text);
+  gleich(w(s.find((x) => x.tag === "CCI" && w(x, 0) === "Z39"), 2, 0), w(s.find((x) => x.tag === "RFF" && w(x, 0) === "Z27"), 0, 1));
+  wahr(r.text.indexOf("RFF+Z23:3'") >= 0);
+});
+test("QUOTES: SIM-Kartennummer ersetzt, Herstellernummer ersetzt, Gerätetyp/Provider bleiben", () => {
+  const r = K.verarbeite(neu(), lies("quotes_synthetisch.edi"), { jetzt: JETZT });
+  wahr(r.text.indexOf("8949012345678901234") < 0 && r.text.indexOf("SN12345678") < 0);
+  wahr(r.text.indexOf("CAV+ZV9:::Smartmeter Typ Alpha'") >= 0 && r.text.indexOf("CAV+ZW2:::Funknetz Beispiel'") >= 0);
+});
+test("ORDERS/IFTSTA: Kundennummer, Vorgangsnummer, MaLo ersetzt; Artikel-ID und Positionsnummer bleiben", () => {
+  const o = K.verarbeite(neu(), lies("orders_synthetisch.edi"), { jetzt: JETZT });
+  wahr(o.text.indexOf("KD-0047110815") < 0 && o.text.indexOf("51238696781") < 0 && o.text.indexOf("RFF+Z03:1'") >= 0);
+  const f = K.verarbeite(neu(), lies("iftsta_synthetisch.edi"), { jetzt: JETZT });
+  wahr(f.text.indexOf("VORGANG0815") < 0 && f.text.indexOf("RFF+Z45:1-02-0-001'") >= 0);
 });
 
 console.log("Lauf über mehrere Dateien");

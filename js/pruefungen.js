@@ -8,7 +8,7 @@
   var ZAHLEN = { QTY: 1, MOA: 1, PRI: 1, DTM: 1, CNT: 1 };
   function wert(seg, el, k) { return ((seg.elemente[el] || [])[k || 0]) || ""; }
   // Segmente, deren erstes Element ein WERT ist (kein Qualifier) – dort wird nichts angezeigt
-  var OHNE_QUALIFIER = { UNB: 1, UNH: 1, UNT: 1, UNZ: 1, COM: 1, UCI: 1, UCM: 1, UNA: 1 };
+  var OHNE_QUALIFIER = { UNB: 1, UNH: 1, UNT: 1, UNZ: 1, COM: 1, UCI: 1, UCM: 1, UNA: 1, CNI: 1 };
   function befund(art, i, seg, el, k, hinweis) {
     var q = seg && !OHNE_QUALIFIER[seg.tag] ? String(wert(seg, 0, 0)).replace(/[^A-Z0-9]/g, "").slice(0, 3) : "";
     return { pruefung: art, segment: i + 1, tag: seg ? seg.tag + (q ? "+" + q : "") : "", element: el, komponente: k, hinweis: hinweis };
@@ -90,7 +90,7 @@
           if (seg.tag === "UNB" && e === 3) return; // Datum/Uhrzeit aus baueUm()
           if (r.codeSegmente.indexOf(seg.tag) >= 0) return; // Produkt-/Artikelcodes (Codelisten)
           if (seg.tag === "CAV" && r.cavCodes.indexOf(wert(seg, 0, 0)) >= 0) return; // z. B. ZH9: Code aus Codeliste der Konfigurationen
-          if (seg.tag === "RFF" && r.rffBehalten.indexOf(wert(seg, 0, 0)) >= 0 && k === 1) return;
+          if (seg.tag === "RFF" && k === 1 && Object.keys(r.rffBehalten).some(function (t) { return r.rffBehalten[t].indexOf(wert(seg, 0, 0)) >= 0; })) return;
           if (/\d{6,}/.test(w)) b.push(befund("Restscanner", i, seg, e + 1, k + 1, "Ziffernfolge (≥ 6) ohne Ersetzungsregel"));
           var kat = M.klassifiziere(w, r.regelzonen);
           if (kat !== "sonstig" && kat !== "regelzone" && !(M.DUMMY[kat] && M.DUMMY[kat].test(w)))
@@ -109,9 +109,11 @@
   // ---------------------------------------------------------------- Positivliste für Text
   var WORT = /[A-Za-zÄÖÜäöüßÀ-ÿ]+/g;
   function positivliste(lauf, ausgabe) {
-    var b = [], erlaubt = new Set(lauf.regeln.erlaubteWoerter);
+    var b = [], erlaubt = new Set(lauf.regeln.erlaubteWoerter), tf = lauf.regeln.textFrei;
     ausgabe.forEach(function (seg, i) {
       if (ZAHLEN[seg.tag]) return;
+      // Produkt-/Geräteangaben ohne Personenbezug (z. B. PRICAT IMD, QUOTES CAV+ZV9 Hersteller-Typbezeichnung)
+      if (tf.segmente.indexOf(seg.tag) >= 0 || (seg.tag === "CAV" && tf.cav.indexOf(wert(seg, 0, 0)) >= 0)) return;
       seg.elemente.forEach(function (el, e) {
         el.forEach(function (w, k) {
           if (!w || lauf.erzeugt.has(w) || lauf.regeln.regelzonen.indexOf(w) >= 0 || !/[A-Za-zÄÖÜäöüßÀ-ÿ]{3,}/.test(w)) return;
@@ -127,6 +129,10 @@
   // ---------------------------------------------------------------- Stimmigkeit
   function stimmigkeit(datei) {
     var b = [];
+    (datei.beziehungen || []).forEach(function (bz) {
+      var ok = false; try { ok = bz.pruef(); } catch (e) { ok = false; }
+      if (!ok) b.push(befund("Stimmigkeit", -1, null, 0, 0, "Rechenbeziehung verletzt: " + bz.name));
+    });
     datei.mengenGruppen.forEach(function (gr) {
       var neu = gr.liste.map(function (e) { return Number(String(e.neu).replace(",", ".")); });
       gr.liste.forEach(function (e, k) {

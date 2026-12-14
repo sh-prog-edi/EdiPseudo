@@ -20,6 +20,7 @@
   var Z = g.EdiZufall || (req && req("./zufall.js"));
   var M = g.EdiMuster || (req && req("./muster.js"));
   var P = g.EdiPruefungen || (req && req("./pruefungen.js"));
+  var B = g.EdiBetraege || (req && req("./betraege.js"));
 
   var ID_KATEGORIEN = { malo: 1, melo: 1, lok: 1, mp: 1, eic: 1, zaehler: 1, iban: 1, code: 1 };
   var EPOCHE = Date.UTC(2000, 0, 1);
@@ -355,12 +356,27 @@
       var id = wert(seg, 1, 0);
       if (id) setze(seg, 1, 0, kennungErsatz(lauf, datei, id));
     } else if (t === "LOC") {
+      if (lauf.regeln.locCode.indexOf(wert(seg, 0, 0)) >= 0) {
+        // LOC+237 Bilanzkreis (an/von): C517 und C519 wie CCI-Bilanzkreis
+        [1, 2].forEach(function (el) {
+          var b = wert(seg, el, 0);
+          if (b) setze(seg, el, 0, idErsatz(lauf, datei, b, M.klassifiziere(b, lauf.regeln.regelzonen) === "eic" ? "eic" : "code"));
+        });
+        return;
+      }
       var l = wert(seg, 1, 0);
       // In LOC gilt jede 11-stellige Kennung mit Buchstaben am Anfang als SR/TR/NeLo u. ä.
       if (l) setze(seg, 1, 0, /^[A-Z][A-Z0-9]{10}$/.test(l) ? idErsatz(lauf, datei, l, "lok") : kennungErsatz(lauf, datei, l));
     } else if (t === "RFF") {
       var q = wert(seg, 0, 0), r = wert(seg, 0, 1);
-      if (!r || lauf.regeln.rffBehalten.indexOf(q) >= 0) return;
+      var rb = lauf.regeln.rffBehalten, rr = (lauf.regeln.rffRufnummer[datei.typ] || {})[q];
+      if (!r || (rb["*"] || []).indexOf(q) >= 0 || ((datei.typ && rb[datei.typ]) || []).indexOf(q) >= 0) return;
+      if (rr) {
+        // z. B. PARTIN RFF+Z25 (Faxnummer): Drama Number wie bei COM
+        if (!lauf.coms.has(r)) lauf.coms.set(r, rufnummer(r, Z.waehle(lauf.fantasie.kommunikation[rr])));
+        merkeOriginal(datei, r); setze(seg, 0, 1, lauf.coms.get(r)); lauf.erzeugt.add(lauf.coms.get(r)); zaehle(datei, "kommunikation");
+        return;
+      }
       setze(seg, 0, 1, istZaehlerRff(lauf, datei, q) ? idErsatz(lauf, datei, r, "zaehler") : kennungErsatz(lauf, datei, r));
     } else if (t === "CAV" && lauf.regeln.cavZaehler.indexOf(wert(seg, 0, 0)) >= 0) {
       // CAV+Z30: Identifikation / Nummer des Gerätes in C889 Komponente 4 (DE7110)
@@ -377,6 +393,10 @@
         var v = wert(seg, 0, k);
         if (v) setze(seg, 0, k, idErsatz(lauf, datei, v, "referenz"));
       });
+    } else if (lauf.regeln.referenzSegmente[t]) {
+      // DOC (Dokumentnummer), CNI/EQD (Vorgangsnummer), GIN (Herstellernummer): Fantasie-Referenz gleicher Form
+      var pos = lauf.regeln.referenzSegmente[t], rv = wert(seg, pos[0], pos[1]);
+      if (rv) setze(seg, pos[0], pos[1], idErsatz(lauf, datei, rv, "referenz"));
     } else if (t === "IDE" && wert(seg, 0, 0) !== "24") {
       var v = wert(seg, 1, 0);
       if (v) setze(seg, 1, 0, kennungErsatz(lauf, datei, v));
@@ -543,13 +563,19 @@
   function rechneMengen(lauf, datei, segmente, dez) {
     var r = lauf.regeln.mengen;
     var faktor = Z.zahl(r.faktorMin, r.faktorMax);
-    var gruppen = new Map(), unh = 0;
+    var gruppen = new Map(), unh = 0, typ = "", kontext = 0;
     segmente.forEach(function (seg) {
-      if (seg.tag === "UNH") unh++;
+      if (seg.tag === "UNH") { unh++; typ = wert(seg, 1, 0); kontext = 0; }
+      // Kontextgrenzen: eine Reihe gehört zu einer Position/Lokation/Sequenz (z. B. MSCONS LIN/PIA je OBIS)
+      if (r.kontextSegmente.indexOf(seg.tag) >= 0) kontext++;
       if (r.segmente.indexOf(seg.tag) < 0) return;
+      if (seg.tag === "MOA" && B.TYPEN.indexOf(typ) >= 0) return; // Beträge: betraege.js
+      if (((r.behalten[seg.tag] || [])).indexOf(wert(seg, 0, 0)) >= 0) { zaehle(datei, "menge_behalten"); return; }
+      if (((r.behaltenTypen || {})[typ] || []).indexOf(seg.tag) >= 0) { zaehle(datei, "menge_behalten"); return; }
       var z = zahlLesen(wert(seg, 0, 1), dez);
       if (!z) return;
-      var key = unh + "|" + seg.tag + "|" + wert(seg, 0, 0);
+      // MSCONS: Werte einer Reihe tragen wechselnde Qualifier (220/67/201 …) – Reihe nur nach Kontext bilden
+      var key = unh + "|" + kontext + "|" + seg.tag + "|" + (r.reiheOhneQualifier.indexOf(typ) >= 0 ? "" : wert(seg, 0, 0));
       if (!gruppen.has(key)) gruppen.set(key, []);
       gruppen.get(key).push({ seg: seg, z: z, roh: wert(seg, 0, 1) });
     });
@@ -588,6 +614,7 @@
       });
       datei.mengenGruppen.push({ liste: liste, steigend: steigend, dez: dez });
     });
+    return faktor;
   }
 
   // ---------------------------------------------------------------- Dateiname
@@ -630,7 +657,7 @@
     for (var versuch = 1; versuch <= lauf.regeln.versuche; versuch++) {
       var datei = {
         zaehler: Object.create(null), warnungen: warnungen.slice(), originale: new Set(), zahlOriginale: new Set(),
-        minText: lauf.regeln.lecks.minZeichenText, letztePlz: null, mengenGruppen: [], unverschoben: 0, segNr: 0
+        minText: lauf.regeln.lecks.minZeichenText, letztePlz: null, mengenGruppen: [], beziehungen: [], unverschoben: 0, segNr: 0
       };
       var segs = kopie(original);
       var kontext = { person: null, firma: null, ansprechpartner: false };
@@ -667,7 +694,8 @@
       try {
         // 5. Datum, 6. Mengen
         verschiebeDaten(lauf, datei, segs, zeitpunkt);
-        rechneMengen(lauf, datei, segs, dez);
+        var faktor = rechneMengen(lauf, datei, segs, dez);
+        B.rechne(segs, original, faktor, dez, datei);
       } catch (e) { if (e instanceof Fehler) throw e; throw new Fehler("Interner Fehler bei Datum/Mengen"); }
 
       // 7. Umbau (Referenzen, Zeitstempel, Testkennzeichen, Zähler)

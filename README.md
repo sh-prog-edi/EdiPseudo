@@ -2,7 +2,7 @@
 
 Lokales Werkzeug, das produktiv gelaufene, fehlerfreie EDIFACT-Nachrichten der Marktkommunikation so verändert, dass kein Rückschluss auf reale Personen, Anschlüsse oder Vorgänge möglich ist. Die Nachrichtenstruktur bleibt dabei unverändert. Die Ergebnisse dienen als „Goldstandard – pseudonymisiert“ für die Referenzsuite des EdifactGenerators.
 
-**Stand:** 0.1.7-prototyp · Anforderungen: [`docs/ANFORDERUNGEN.md`](docs/ANFORDERUNGEN.md) (v0.9) · Sicherheit: [`docs/SICHERHEIT.md`](docs/SICHERHEIT.md), Audit: [`docs/SICHERHEITSAUDIT_20261211.md`](docs/SICHERHEITSAUDIT_20261211.md)
+**Stand:** 0.2.0-prototyp · Anforderungen: [`docs/ANFORDERUNGEN.md`](docs/ANFORDERUNGEN.md) (v0.9) · Sicherheit: [`docs/SICHERHEIT.md`](docs/SICHERHEIT.md), Audit: [`docs/SICHERHEITSAUDIT_20261211.md`](docs/SICHERHEITSAUDIT_20261211.md)
 
 ## Online-Version
 
@@ -76,7 +76,7 @@ Mit `EDIGEN_PFAD` prüft ein Test zusätzlich, ob `js/umbau.js` noch mit dem Edi
 
 ## Grenzen des Prototyps
 
-- **Freigegeben sind nur UTILMD, APERAK und CONTRL.** MSCONS, INVOIC, REMADV und weitere Typen folgen mit der Rechenregel-Tabelle (Summen, Zählerstandsgänge, OBIS). Bis dahin lehnt das Werkzeug sie ab.
+- **Alle Nachrichtentypen sind freigegeben** (Regeln: `docs/TYPEN_ANALYSE.md`). Die INVOIC-Rechenbeziehungen sind bisher nur am Aufbau der NN-Rechnung getestet.
 - **NAD-Komponenten** (Name, Straße, Hausnummer, Ort, Ortsteil) werden nach Position und Form erkannt. Das muss noch gegen MIG UTILMD S2.x abgeglichen werden. Was nicht erfasst wird, fängt die Positivliste ab.
 - **Katasterangaben und Geokoordinaten** haben noch keine Ersetzungsregel. Der Restscanner erkennt die typischen Muster und hält die Datei zurück.
 - **Positivliste:** Unbekannte Fachwörter führen zu einem Befund. Dann `daten/regeln.js › erlaubteWoerter` ergänzen.

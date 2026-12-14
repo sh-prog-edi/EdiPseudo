@@ -1,4 +1,4 @@
-# Prüfung und Validierung – EdiPseudo 0.1.7-prototyp
+# Prüfung und Validierung – EdiPseudo 0.2.0-prototyp
 
 ## 1. Automatische Tests
 
@@ -8,13 +8,13 @@ $env:EDIGEN_PFAD = "E:\EdiGen\edigen\EdifactGenerator"
 node tests\alle_tests.js
 ```
 
-Erwartet: `55 bestanden, 0 fehlgeschlagen` (Stand bei Auslieferung).
+Erwartet: `63 bestanden, 0 fehlgeschlagen` (Stand bei Auslieferung).
 
 ## 2. Oberfläche mit synthetischen Beispielen
 
 - [ ] `index.html` per Doppelklick öffnen. Kein Hinweis „fremder Rahmen“, die Version wird angezeigt.
-- [ ] Die drei Dateien aus `tests\beispiele\` laden und **Pseudonymisieren** klicken. Alle drei zeigen „OK“.
-- [ ] **Als ZIP herunterladen**: Die ZIP-Datei enthält 3 Ergebnisdateien, 2 `.erwartung.json` (CONTRL hat keine Prüf-ID) und `PSEUDO_PROTOKOLL.md`.
+- [ ] Alle 11 Dateien aus `tests\beispiele\` laden und **Pseudonymisieren** klicken. Alle zeigen „OK“.
+- [ ] **Als ZIP herunterladen**: Die ZIP-Datei enthält 11 Ergebnisdateien, 10 `.erwartung.json` (CONTRL hat keine Prüf-ID) und `PSEUDO_PROTOKOLL.md`.
 - [ ] Im Protokoll stehen keine Originaldateinamen und keine Werte aus den Beispielen.
 - [ ] Die Browser-Konsole (F12) zeigt keine CSP-Fehler und keine Ausgaben.
 - [ ] Falls angeboten: **In Ordner speichern** in einen leeren Testordner.
