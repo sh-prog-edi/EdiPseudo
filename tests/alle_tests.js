@@ -395,6 +395,14 @@ console.log("Muster und ZIP");
 test("MP-Code mit Prüfziffer (Schalter)", () => {
   for (let i = 0; i < 50; i++) { const c = M.mpCode("9912345000002", true); gleich(c.slice(-1), M.gs1Pruefziffer(c.slice(0, 12))); gleich(c.length, 13); }
 });
+test("ZIP/Ordner: Unterordner bleiben, Pfad-Ausbrüche und Sonderzeichen werden entfernt", () => {
+  gleich(ZIP.sichererPfad("55001/UTILMD_x.txt"), "55001/UTILMD_x.txt");
+  gleich(ZIP.sichererPfad("../../55001/../a.txt"), "55001/a.txt");
+  gleich(ZIP.sichererPfad("C:\\Windows\\x|y/b.txt"), "C_/Windows/x_y/b.txt");
+  gleich(ZIP.sichererPfad("/a.txt"), "a.txt");
+  const z = ZIP.erstelle([{ name: "55002/x.txt", bytes: new Uint8Array([65]) }]);
+  wahr(Buffer.from(z).toString("latin1").indexOf("55002/x.txt") > 0);
+});
 test("CRC32 Referenzwert", () => { gleich(ZIP.crc32(new TextEncoder().encode("123456789")).toString(16), "cbf43926"); });
 test("ZIP: Signaturen und sichere Namen", () => {
   const z = ZIP.erstelle([{ name: "../../boese.txt", bytes: new Uint8Array([65]) }]);

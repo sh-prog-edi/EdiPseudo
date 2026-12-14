@@ -1,5 +1,5 @@
 // version.js – Versionskennung von EdiPseudo.
 (function (g) {
-  g.EDIPSEUDO_VERSION = "0.2.0-prototyp";
+  g.EDIPSEUDO_VERSION = "0.2.1-prototyp";
   if (typeof module !== "undefined" && module.exports) module.exports = g.EDIPSEUDO_VERSION;
 })(typeof globalThis !== "undefined" ? globalThis : this);

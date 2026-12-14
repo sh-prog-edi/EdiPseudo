@@ -1,5 +1,15 @@
 # Änderungen
 
+## 0.2.1-prototyp – 14.12.2026
+
+- Ordnerstruktur der Quelle bleibt erhalten: Beim Import eines Ordners (z. B. `TEST` mit Unterordnern `55001`, `55002` …)
+  werden die Ergebnisse im gewählten Zielordner (z. B. `DSGVO`) in denselben Unterordnern abgelegt – beim Speichern in
+  einen Ordner und im ZIP. Der gewählte Hauptordner selbst wird nicht mit angelegt.
+- Abgelegt werden nur fehlerfrei pseudonymisierte EDIFACT-Dateien; keine `.erwartung.json` mehr
+- Report `PSEUDO_PROTOKOLL.md` direkt im Zielordner, mit Spalte „Ordner“ und Zusammenfassung (abgelegt / mit Befund)
+- Pfade werden je Segment bereinigt (keine `.`/`..`, keine Laufwerksangaben, keine Sonderzeichen); Unterordner werden nur
+  angelegt, wenn darin eine Datei abgelegt wird; vorhandene Dateien werden weiterhin nicht überschrieben
+
 ## 0.2.0-prototyp – 14.12.2026
 
 Regeln auf alle Nachrichtentypen übertragen (`docs/TYPEN_ANALYSE.md`):

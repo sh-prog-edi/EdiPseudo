@@ -31,12 +31,26 @@
     return n;
   }
 
-  // dateien: [{ name, bytes: Uint8Array }] -> Uint8Array (ZIP)
+  // Relativer Pfad mit Unterordnern (z. B. "55001/datei.txt"): jedes Segment bereinigt, keine "."/".."-Segmente,
+  // keine Laufwerksangaben, keine führenden Schrägstriche (kein Zip-Slip / Pfad-Ausbruch).
+  function sichererOrdnerTeil(s) {
+    var t = String(s).replace(/[^A-Za-z0-9 ._\-ÄÖÜäöüß]/g, "_").replace(/^[ .]+|[ .]+$/g, "");
+    return t === "" || t === "." || t === ".." ? "" : t.slice(0, 100);
+  }
+  function ordnerTeile(pfad) {
+    return String(pfad || "").split(/[\\/]+/).map(sichererOrdnerTeil).filter(function (t) { return t; }).slice(0, 16);
+  }
+  function sichererPfad(pfad) {
+    var teile = String(pfad).split(/[\\/]+/), name = sichererName(teile.pop());
+    return ordnerTeile(teile.join("/")).concat([name]).join("/");
+  }
+
+  // dateien: [{ name, bytes: Uint8Array }] -> Uint8Array (ZIP); name darf Unterordner enthalten
   function erstelle(dateien, jetzt) {
     var enc = new TextEncoder(), dz = dosZeit(jetzt || new Date());
     var teile = [], zentral = [], offset = 0;
     dateien.forEach(function (f) {
-      var name = enc.encode(sichererName(f.name)), daten = f.bytes, crc = crc32(daten);
+      var name = enc.encode(sichererPfad(f.name)), daten = f.bytes, crc = crc32(daten);
       var lokal = new Uint8Array(30 + name.length), v = new DataView(lokal.buffer);
       v.setUint32(0, 0x04034b50, true); v.setUint16(4, 20, true); v.setUint16(6, 0x0800, true); v.setUint16(8, 0, true);
       v.setUint16(10, dz.zeit, true); v.setUint16(12, dz.datum, true); v.setUint32(14, crc, true);
@@ -60,7 +74,7 @@
     return gesamt;
   }
 
-  var api = { erstelle: erstelle, crc32: crc32, sichererName: sichererName };
+  var api = { erstelle: erstelle, crc32: crc32, sichererName: sichererName, sichererPfad: sichererPfad, ordnerTeile: ordnerTeile };
   g.EdiZip = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

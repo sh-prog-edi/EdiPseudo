@@ -23,7 +23,7 @@ Stand: 11.12.2026 · Status: Findungsphase abgeschlossen, bereit für Phase 1
   - per Ordnerauswahl (File System Access API, `showDirectoryPicker`), wenn der Browser sie unter `file://` anbietet – dann schreibt das Tool direkt in den gewählten Ordner;
   - sonst als ZIP-Download über den Speichern-Dialog des Browsers an einen frei gewählten Ort.
 - Der Ausgabeordner ist ein **Zwischenstand**. Erst nach eigener Sichtprüfung überträgst du die Ergebnisse von Hand in das eigentliche Zielverzeichnis (z. B. das Referenzverzeichnis der EdiGen-Suite, Standard `E:\EdiGen\referenznachrichten\`, übersteuerbar per `EDIGEN_REFERENZEN`). Erst damit stehen sie dem Generator zur Verfügung. Das Tool kennt das Zielverzeichnis nicht; der Transfer ist ein eigener, bewusster Schritt. **Keine Veröffentlichung.**
-- Zu jeder Ergebnisdatei wird eine `<datei>.erwartung.json` mit `{ "pruefi": "<Prüf-ID aus RFF+Z13>", "fehlerfrei": true }` erzeugt; die Referenzsuite prüft damit die Erkennung gegen die Erwartung.
+- Abgelegt werden nur fehlerfrei pseudonymisierte EDIFACT-Dateien (keine `.erwartung.json`), in der Unterordnerstruktur der Quelle; der Report `PSEUDO_PROTOKOLL.md` liegt direkt im Zielordner.
 
 ## 3. Grundregeln der Ersetzung
 
@@ -193,7 +193,7 @@ Qualifier und Codes, Prüfidentifikator (RFF+Z13), Nachrichtentyp und Versionen,
 
 ## 7. Umsetzung
 
-1. **Phase 1:** Parser/Serialisierer und `baueUm()` (aus `umbau.js`) mit Referenzuhr, Strukturvergleich, Regeln UTILMD Strom (4.1–4.5), Ordner-Import, Ausgabe in frei wählbaren Ordner bzw. ZIP, jeweils mit `.erwartung.json`, Leckprüfung, Restscanner, Positivliste.
+1. **Phase 1:** Parser/Serialisierer und `baueUm()` (aus `umbau.js`) mit Referenzuhr, Strukturvergleich, Regeln UTILMD Strom (4.1–4.5), Ordner-Import, Ausgabe in frei wählbaren Ordner bzw. ZIP mit Unterordnerstruktur der Quelle, Leckprüfung, Restscanner, Positivliste.
 2. **Phase 2:** UTILMD Gas, MSCONS, APERAK, CONTRL.
 3. **Phase 3:** INVOIC, REMADV, ORDERS-Familie, IFTSTA, INSRPT, UTILTS, PRICAT, PARTIN, COMDIS.
 

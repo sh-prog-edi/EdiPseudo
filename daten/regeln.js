@@ -1,7 +1,7 @@
 // regeln.js – Ersetzungs- und Prüfregeln für EdiPseudo (datengetrieben, frei editierbar).
 // Inhalt nach der Zuweisung ist reines JSON (Test prüft das).
 (function (g) { g.EDIPSEUDO_REGELN = {
-  "version": "0.2.0",
+  "version": "0.2.1",
   "freigegebeneTypen": ["UTILMD", "APERAK", "CONTRL", "MSCONS", "INVOIC", "REMADV", "COMDIS", "ORDERS", "ORDRSP", "ORDCHG",
                         "QUOTES", "REQOTE", "IFTSTA", "INSRPT", "UTILTS", "PRICAT", "PARTIN"],
   "freigabeHinweis": "Unbekannter Nachrichtentyp – Regeln fehlen (docs/TYPEN_ANALYSE.md).",

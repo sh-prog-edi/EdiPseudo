@@ -33,7 +33,14 @@
     $("ladeInfo").textContent = eintraege.length ? eintraege.length + " Datei(en) geladen" : "";
   }
 
-  function nimmDatei(datei) {
+  // Unterordner relativ zum gewählten Hauptordner (der Hauptordner selbst und der Dateiname entfallen):
+  // "TEST/55001/a.edi" -> "55001"; einzelne Dateien -> "" (direkt unter dem Zielordner)
+  function unterordner(relPfad) {
+    var t = String(relPfad || "").replace(/^[\\/]+/, "").split(/[\\/]+/);
+    return t.length > 2 ? ZIP.ordnerTeile(t.slice(1, -1).join("/")).join("/") : "";
+  }
+
+  function nimmDatei(datei, relPfad) {
     if (eintraege.length >= R.grenzen.maxDateien) { $("ladeInfo").textContent = "Höchstzahl an Dateien erreicht"; return Promise.resolve(); }
     if (datei.size > R.grenzen.maxDateiBytes || geladenBytes + datei.size > R.grenzen.maxGesamtBytes) {
       eintraege.push({ nr: eintraege.length + 1, name: datei.name, bytes: null, fehler: "Datei zu groß bzw. Gesamtgrenze erreicht" });
@@ -41,7 +48,8 @@
     }
     geladenBytes += datei.size;
     return datei.arrayBuffer().then(function (buf) {
-      eintraege.push({ nr: eintraege.length + 1, name: datei.webkitRelativePath || datei.name, bytes: new Uint8Array(buf) });
+      var rel = relPfad || datei.webkitRelativePath || "";
+      eintraege.push({ nr: eintraege.length + 1, name: rel || datei.name, ordner: unterordner(rel), bytes: new Uint8Array(buf) });
     }, function () {
       eintraege.push({ nr: eintraege.length + 1, name: datei.name, bytes: null, fehler: "Datei nicht lesbar" });
     });
@@ -56,7 +64,7 @@
   // Ordner per Drag & Drop rekursiv lesen
   function leseEintrag(eintrag) {
     return new Promise(function (ok) {
-      if (eintrag.isFile) { eintrag.file(function (f) { nimmDatei(f).then(ok); }, function () { ok(); }); return; }
+      if (eintrag.isFile) { eintrag.file(function (f) { nimmDatei(f, eintrag.fullPath).then(ok); }, function () { ok(); }); return; }
       if (!eintrag.isDirectory) { ok(); return; }
       var leser = eintrag.createReader(), alle = [];
       (function weiter() {
@@ -96,15 +104,20 @@
   function baueProtokoll(lauf) {
     var z = ["# EdiPseudo – Protokoll", "", "Version: " + (window.EDIPSEUDO_VERSION || "") + "  ", "Erstellt: " + new Date().toISOString() + "  ",
              "Regelstand: " + R.version, "", "Originalwerte, Faktoren und Datumsversatz sind nicht enthalten.", "",
-             "| Nr. | Ergebnis | Typ | Prüf-ID | Ersetzungen | Prüfungen | Warnungen |", "|---|---|---|---|---|---|---|"];
+             "Abgelegt wurden nur fehlerfrei pseudonymisierte EDIFACT-Dateien, in der Ordnerstruktur der Quelle.", "",
+             "| Nr. | Ordner | Ergebnis | Typ | Prüf-ID | Ersetzungen | Prüfungen | Warnungen |", "|---|---|---|---|---|---|---|---|"];
+    var anzOk = 0, anzFehler = 0;
     eintraege.forEach(function (e) {
-      if (e.fehler) { z.push("| " + e.nr + " | – | – | – | – | **Fehler:** " + e.fehler.replace(/\|/g, "/") + " | – |"); return; }
+      var ord = e.ordner || "–";
+      if (e.fehler) { anzFehler++; z.push("| " + e.nr + " | " + ord + " | – (nicht abgelegt) | – | – | – | **Fehler:** " + e.fehler.replace(/\|/g, "/") + " | – |"); return; }
       var r = e.ergebnis; if (!r) return;
       var ers = Object.keys(r.zaehler).map(function (k) { return k + " " + r.zaehler[k]; }).join(", ");
       var pr = Object.keys(r.pruefungen).map(function (k) { return k + " " + r.pruefungen[k]; }).join(", ");
-      z.push("| " + e.nr + " | " + r.dateiname + " | " + r.typen.join("/") + " | " + (r.pruefIds.join("/") || "–") + " | " + ers + " | " + pr +
+      anzOk++;
+      z.push("| " + e.nr + " | " + ord + " | " + r.dateiname + " | " + r.typen.join("/") + " | " + (r.pruefIds.join("/") || "–") + " | " + ers + " | " + pr +
              " | " + (r.warnungen.join("; ").replace(/\|/g, "/") || "–") + " |");
     });
+    z.splice(8, 0, "**Ergebnis:** " + anzOk + " abgelegt, " + anzFehler + " mit Befund (nicht abgelegt).", "");
     z.push("", "Datumswerte verschoben: ja · Mengen umgerechnet: ja");
     return z.join("\n") + "\n";
   }
@@ -113,7 +126,6 @@
     $("start").disabled = true; setzeAusgabe(false);
     ergebnisse = [];
     var lauf = K.neuerLauf(F, R, { mpPruefziffer: $("optPruefziffer").checked });
-    var enc = new TextEncoder();
     eintraege.reduce(function (p, e) {
       return p.then(pause).then(function () {
         e.ergebnis = null; if (!e.bytes) return;
@@ -122,8 +134,8 @@
           var d = K.dekodiere(e.bytes);
           var r = K.verarbeite(lauf, d.text, { zeichensatz: d.zeichensatz, kodierung: d.kodierung });
           e.ergebnis = r;
-          ergebnisse.push({ name: r.dateiname, bytes: r.bytes });
-          if (r.erwartung) ergebnisse.push({ name: r.dateiname + ".erwartung.json", bytes: enc.encode(JSON.stringify(r.erwartung, null, 2) + "\n") });
+          // nur fehlerfreie, pseudonymisierte EDIFACT-Dateien; Ordnerstruktur der Quelle bleibt erhalten
+          ergebnisse.push({ name: (e.ordner ? e.ordner + "/" : "") + r.dateiname, bytes: r.bytes });
         } catch (err) {
           var befunde = (err && err.befunde) || [];
           e.fehler = (err && err.name === "EdiPseudoFehler" ? err.message : "Interner Fehler") +
@@ -142,9 +154,24 @@
     });
   });
 
+  // Report direkt unter dem Zielordner, Ergebnisse in den Unterordnern der Quelle
   function alleDateien() {
     return ergebnisse.concat([{ name: "PSEUDO_PROTOKOLL.md", bytes: new TextEncoder().encode(protokollText) }]);
   }
+
+  // Unterordner im Zielordner holen (anlegen nur beim Schreiben); liefert null, wenn er beim Prüfen fehlt
+  function holeOrdner(wurzel, teile, anlegen) {
+    return teile.reduce(function (p, t) {
+      return p.then(function (o) {
+        if (!o) return null;
+        return o.getDirectoryHandle(t, { create: anlegen }).catch(function (e) {
+          if (!anlegen && e && (e.name === "NotFoundError" || e.name === "TypeMismatchError")) return null;
+          throw e;
+        });
+      });
+    }, Promise.resolve(wurzel));
+  }
+  function teileVon(pfad) { var t = ZIP.sichererPfad(pfad).split("/"); return { ordner: t.slice(0, -1), name: t[t.length - 1] }; }
 
   $("zipSpeichern").addEventListener("click", function () {
     var zip = ZIP.erstelle(alleDateien());
@@ -162,15 +189,21 @@
       // Nichts überschreiben: vorhandene gleichnamige Dateien brechen das Speichern ab (Audit A5)
       return dateien.reduce(function (p, f) {
         return p.then(function () {
-          return ordner.getFileHandle(ZIP.sichererName(f.name)).then(function () {
-            throw new Error("vorhanden");
-          }, function (e) { if (e && e.name !== "NotFoundError" && e.name !== "TypeMismatchError") throw e; });
+          var t = teileVon(f.name);
+          return holeOrdner(ordner, t.ordner, false).then(function (o) {
+            if (!o) return;
+            return o.getFileHandle(t.name).then(function () {
+              throw new Error("vorhanden");
+            }, function (e) { if (e && e.name !== "NotFoundError" && e.name !== "TypeMismatchError") throw e; });
+          });
         });
       }, Promise.resolve()).then(function () { return ordner; });
     }).then(function (ordner) {
       return dateien.reduce(function (p, f) {
         return p.then(function () {
-          return ordner.getFileHandle(ZIP.sichererName(f.name), { create: true })
+          var t = teileVon(f.name);
+          return holeOrdner(ordner, t.ordner, true)
+            .then(function (o) { return o.getFileHandle(t.name, { create: true }); })
             .then(function (h) { return h.createWritable(); })
             .then(function (w) { return w.write(f.bytes).then(function () { return w.close(); }); });
         });

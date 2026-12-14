@@ -2,7 +2,7 @@
 
 Lokales Werkzeug, das produktiv gelaufene, fehlerfreie EDIFACT-Nachrichten der Marktkommunikation so verändert, dass kein Rückschluss auf reale Personen, Anschlüsse oder Vorgänge möglich ist. Die Nachrichtenstruktur bleibt dabei unverändert. Die Ergebnisse dienen als „Goldstandard – pseudonymisiert“ für die Referenzsuite des EdifactGenerators.
 
-**Stand:** 0.2.0-prototyp · Anforderungen: [`docs/ANFORDERUNGEN.md`](docs/ANFORDERUNGEN.md) (v0.9) · Sicherheit: [`docs/SICHERHEIT.md`](docs/SICHERHEIT.md), Audit: [`docs/SICHERHEITSAUDIT_20261211.md`](docs/SICHERHEITSAUDIT_20261211.md)
+**Stand:** 0.2.1-prototyp · Anforderungen: [`docs/ANFORDERUNGEN.md`](docs/ANFORDERUNGEN.md) (v0.9) · Sicherheit: [`docs/SICHERHEIT.md`](docs/SICHERHEIT.md), Audit: [`docs/SICHERHEITSAUDIT_20261211.md`](docs/SICHERHEITSAUDIT_20261211.md)
 
 ## Online-Version
 
@@ -18,10 +18,9 @@ Auch online läuft die Verarbeitung vollständig im Browser; die CSP sperrt jede
 5. Die Ergebnisse sichten und dann **selbst** ins Zielverzeichnis übertragen, z. B. `E:\EdiGen\referenznachrichten\`.
 6. **Arbeitsspeicher leeren**: Die Seite wird neu geladen, alle Zuordnungen sind verworfen.
 
-Je Datei entstehen:
-- `Nachrichtentyp_Anwendungsreferenz_von_an_yyyymmdd_DAR.txt`: die pseudonymisierte Übertragungsdatei
-- `<datei>.erwartung.json`: `{ "pruefi": "…", "fehlerfrei": true }` für `npm run referenz` im EdifactGenerator
-- `PSEUDO_PROTOKOLL.md` (einmal je Lauf): Zählungen und Prüfergebnisse, ohne Originalwerte
+Ergebnis im gewählten Zielordner (bzw. im ZIP):
+- die pseudonymisierten Übertragungsdateien `Nachrichtentyp_Anwendungsreferenz_von_an_yyyymmdd_DAR.txt`, **nur fehlerfreie**, in **derselben Unterordnerstruktur wie die Quelle** (Beispiel: Quelle `TEST\55001\…`, `TEST\55002\…` → Ziel `DSGVO\55001\…`, `DSGVO\55002\…`)
+- `PSEUDO_PROTOKOLL.md` direkt im Zielordner: Zusammenfassung und eine Zeile je Datei (Ordner, Ergebnisname, Typ, Prüf-ID, Ersetzungen, Prüfungen, Warnungen), ohne Originalwerte und ohne Originaldateinamen
 
 ## Was ersetzt wird (Kurzfassung)
 
