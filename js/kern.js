@@ -366,6 +366,13 @@
       // CAV+Z30: Identifikation / Nummer des Gerätes in C889 Komponente 4 (DE7110)
       var g = wert(seg, 0, 3);
       if (g) setze(seg, 0, 3, idErsatz(lauf, datei, g, "zaehler"));
+    } else if (t === "CAV" && lauf.regeln.cavGleicheForm.indexOf(wert(seg, 0, 0)) >= 0) {
+      // z. B. CAV+ZV4 (Wertedetails zum Produkt): Merkmalswert in C889 Komponente 4/5 (DE7110)
+      // Ziffern -> Zufallsziffern, Buchstaben -> Zufallsbuchstaben, alle anderen Zeichen (z. B. "-") bleiben
+      [3, 4].forEach(function (k) {
+        var v = wert(seg, 0, k);
+        if (v) setze(seg, 0, k, idErsatz(lauf, datei, v, "referenz"));
+      });
     } else if (t === "IDE" && wert(seg, 0, 0) !== "24") {
       var v = wert(seg, 1, 0);
       if (v) setze(seg, 1, 0, kennungErsatz(lauf, datei, v));

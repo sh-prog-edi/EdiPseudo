@@ -278,6 +278,16 @@ test("Gerätenummer ab 6 Stellen auch eingebettet ersetzt", () => {
   wahr(r.text.indexOf("654321") < 0, "eingebettete Nummer ersetzt");
 });
 
+console.log("CAV+ZV4 (14.12.2026)");
+test("CAV+ZV4: Ziffern -> Ziffern, Buchstaben -> Buchstaben, Bindestriche bleiben; gleicher Wert -> gleicher Ersatz", () => {
+  const orig = "AB12-cd345-X9";
+  const extra = "CAV+ZV4:::" + orig + "'\nCAV+ZV4:::" + orig + "'";
+  const r = K.verarbeite(neu(), UTILMD.replace("SEQ+Z10'", "SEQ+Z10'\n" + extra), { jetzt: JETZT });
+  const v = segs(r.text).filter((x) => x.tag === "CAV" && w(x, 0) === "ZV4").map((x) => w(x, 0, 3));
+  gleich(v.length, 2); gleich(v[0], v[1], "gleicher Ersatz");
+  wahr(v[0] !== orig && /^[A-Z]{2}\d{2}-[a-z]{2}\d{3}-[A-Z]\d$/.test(v[0]), v[0]);
+});
+
 console.log("Lauf über mehrere Dateien");
 test("Gleiche Kennung in zwei Dateien -> gleicher Ersatz; DAR eindeutig und steigend", () => {
   const lauf = neu();

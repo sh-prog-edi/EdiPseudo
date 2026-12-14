@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.1.6-prototyp – 14.12.2026
+
+- `CAV+ZV4` (Wertedetails zum Produkt, UTILMD/ORDERS): Merkmalswert (DE7110) wird ersetzt – Ziffern durch Zufallsziffern,
+  Buchstaben durch Zufallsbuchstaben (Groß-/Kleinschreibung bleibt), `-` und andere Zeichen bleiben; gleicher Wert ->
+  gleicher Ersatz im Lauf (`regeln.js › cavGleicheForm`)
+
 ## 0.1.5-prototyp – 14.12.2026
 
 - Zähler-/Gerätenummern: Ersatz `MG` + Zufallsziffern in Originallänge (statt `ZNR…997`), damit auch Nummern ab 6 Stellen
